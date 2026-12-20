@@ -1,0 +1,4 @@
+rule,activation_pct,half_T_pct,T_pct,2T_pct,4T_pct,10T_pct
+fixed,25.00,25.00,25.00,25.00,25.00,25.00
+exponential,100.00,70.71,50.00,25.00,6.25,0.10
+hyperbolic,100.00,66.67,50.00,33.33,20.00,9.09

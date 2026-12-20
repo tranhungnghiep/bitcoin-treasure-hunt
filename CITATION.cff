@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this discussion paper by title and version. For the formal results, cite the companion research article."
+type: software
+title: "Bitcoin Treasure Hunt: Time-Dependent Revenue Sharing for Legacy Bitcoin Claims"
+version: "0.4"
+authors:
+  - family-names: Tran
+    given-names: Hung-Nghiep
+    email: nghiepth@uit.edu.vn
+preferred-citation:
+  type: report
+  authors:
+    - family-names: Tran
+      given-names: Hung-Nghiep
+  title: "Bitcoin Treasure Hunt: Time-Dependent Revenue Sharing for Legacy Bitcoin Claims"
+  year: 2026
+  version: "0.4"
