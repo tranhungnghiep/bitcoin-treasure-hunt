@@ -34,12 +34,20 @@ label{display:block;font-size:14px;font-weight:600;min-width:0}
 .grid{display:grid;grid-template-columns:minmax(245px,.86fr) minmax(0,1.8fr);gap:35px;align-items:start;margin-top:22px}
 .grid>*{min-width:0}.params{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .wide{grid-column:1/-1}
-.ref{font-size:13px;padding:4px 10px;background:var(--foam);color:var(--sea);font-weight:650;border-radius:5px}
+.ref{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;width:fit-content;max-width:100%;margin-top:12px;padding:4px 10px;background:var(--foam);color:var(--sea);font-size:13px;font-weight:550;border-radius:5px}
+.ref strong{font-weight:700}
+.ref span:before{content:"·";padding-right:7px}
+@media(max-width:435px){
+ #splitLabel{display:block;width:100%}
+ #splitLabel span{display:block}
+ #splitLabel span:before{content:none}
+ .ref{font-size:12px;gap:4px;padding:5px 8px}
+}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .stats strong{display:block;font-size:clamp(22px,2.5vw,30px);line-height:1.3;letter-spacing:-.025em}
 .stats div:first-child strong{color:var(--warm)}
 .stats div:last-child strong{color:var(--sea)}
-.bar{border-radius:5px;overflow:hidden;gap:0;margin:14px 0 7px;height:13px;background:#dde6e7}
+.bar{border-radius:5px;overflow:hidden;gap:0;margin:7px 0;height:13px;background:#dde6e7}
 .bar i{height:100%;transition:width .15s}
 .net,.orange:before{background:var(--warm)}.fee{background:#e8ad73}.reserve,.teal:before{background:var(--sea)}
 .legend{gap:13px;font-size:13px;color:var(--muted);padding-top:8px}
@@ -112,7 +120,6 @@ footer{padding-bottom:33px;color:var(--muted);font-size:14px}
  #jump #grace{grid-column:span 2}
  #jump button[data-time="0"]{grid-column:span 2}
  #jump button{min-height:37px;padding:4px 0;font-size:12px}
- #single .row{align-items:start;flex-direction:column}
  #single .legend{display:grid;grid-template-columns:auto 1fr;font-size:12px;gap:4px 16px}
  #single .stats strong{font-size:clamp(18px,5.4vw,24px)}
  #single .stats small{display:block;line-height:1.4}
@@ -138,7 +145,7 @@ footer{padding-bottom:33px;color:var(--muted);font-size:14px}
 <div id="error" role="alert" hidden></div>
 <div id="outputs">
 <section id="single" class="panel">
-<div class="row"><span class="kicker">01 &nbsp; / &nbsp; One transaction</span><span class="ref" id="ratio"></span></div>
+<div class="kicker">01 &nbsp; / &nbsp; One transaction</div>
 <h2>From migration to sharing</h2>
 <p>During grace, owners can migrate without a reserve deposit. The first block after grace still allows a full claim. The claimant keeps one share as the reserve gains one per period, up to any limit set by the floor.</p>
 <div class="grid">
@@ -158,6 +165,7 @@ footer{padding-bottom:33px;color:var(--muted);font-size:14px}
 <div><small id="recipient">Net to claimant · sat</small><strong id="net"></strong></div>
 <div><small>Reserve deposit · sat</small><strong id="dep"></strong></div>
 </div>
+<div class="ref" id="splitLabel"><strong>Current split</strong><span id="ratio"></span></div>
 <div class="bar" aria-hidden="true"><i class="net" id="barNet"></i><i class="fee" id="barFee"></i><i class="reserve" id="barDep"></i></div>
 <p class="help" id="split"></p>
 <figure class="fine">
@@ -170,7 +178,7 @@ footer{padding-bottom:33px;color:var(--muted);font-size:14px}
 </div>
 </section>
 <section class="panel">
-<div class="row"><span class="kicker">02 &nbsp; / &nbsp; The reserve</span><span class="ref" id="unit"></span></div>
+<div class="kicker">02 &nbsp; / &nbsp; The reserve</div>
 <h2>Follow deposits and miner payments</h2>
 <p>This separate experiment starts at the first block after grace. It uses the same period and floor. Both rules process identical amounts in identical blocks. Only reserve payments appear here. Ordinary fees go directly to confirming miners.</p>
 <div class="grid">
@@ -188,7 +196,8 @@ footer{padding-bottom:33px;color:var(--muted);font-size:14px}
 <figure>
 <div class="row"><div class="legend"><span class="teal">Hyperbolic</span><span class="fixed">Fixed 25%</span></div>
 <select id="metric" style="width:auto;font-size:14px" aria-label="Cumulative series to plot"><option value="D">Total deposits</option><option value="P">Paid to miners</option><option value="B">Reserve balance</option></select></div>
-<svg class="plot" id="history" role="img" aria-label="Two reserve ledgers over the selected blocks"></svg>
+<div class="ref" id="rangeLabel"><strong>Time range</strong><span id="unit"></span></div>
+<svg class="plot" id="history" aria-describedby="rangeLabel endLabel" role="img" aria-label="Two reserve ledgers over the selected blocks"></svg>
 <figcaption id="endLabel"></figcaption>
 <table aria-label="Final ledger totals"><thead><tr><th id="units"></th><th>Hyperbolic</th><th>Fixed 25%</th></tr></thead>
 <tbody><tr><th>Deposited</th><td id="rD"></td><td id="qD"></td></tr>
