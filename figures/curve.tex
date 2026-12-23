@@ -7,20 +7,22 @@
 \definecolor{a}{HTML}{A94A0F}
 \definecolor{p}{HTML}{00665C}
 \definecolor{owner}{HTML}{215B93}
-\definecolor{gridclr}{HTML}{D5E2E3}
+\definecolor{gridclr}{HTML}{AFCACA}
+\definecolor{claimfill}{HTML}{FCE1CC}
+\definecolor{reservefill}{HTML}{D8EFE8}
 \begin{document}
-\begin{tikzpicture}[x=1.24cm,y=3.16cm,font=\sffamily\small,text=ink,inner sep=1.5pt]
+\begin{tikzpicture}[x=1.24cm,y=3.58cm,font=\sffamily\small,text=ink,inner sep=1.5pt]
+% At each time after grace, the two vertical segments sum to 100%.
+\fill[reservefill] (0,0) rectangle (10,1);
+\fill[claimfill] (0,0)--plot[domain=0:10,samples=250] (\x,{1/(1+\x)})--(10,0)--cycle;
 % The grace band is schematic. T only sets the scale after grace.
-\fill[fill=dim!7] (-2,0) rectangle (0,1);
+\fill[owner!9] (-2,0) rectangle (0,1);
 \draw[gridclr,thin] (-2,0)--(0,0);
 \draw[owner,line width=1.35pt] (-2,1)--(0,1);
 \draw[dim,line width=.65pt,dash pattern=on 2pt off 1.8pt] (0,0)--(0,1);
-\node[text=owner,font=\sffamily\bfseries\small] at (-1,.795) {Grace period};
-\node[text=owner,font=\sffamily\footnotesize,align=center] at (-1,.52) {Owner\\migration};
+\node[text=owner,font=\sffamily\bfseries\small] at (-1,.86) {Grace period};
+\node[text=owner,font=\sffamily\footnotesize,align=center] at (-1,.56) {Owner\\migration};
 \node[text=dim,font=\sffamily\footnotesize,align=center] at (-1,.16) {No reserve\\deposit};
-% Shaded differences in the claimant allowance relative to the fixed quarter.
-\fill[fill=a!16] plot[domain=0:3,samples=110] (\x,{1/(1+\x)})--(0,.25)--cycle;
-\fill[fill=p!15] plot[domain=3:10,samples=110] (\x,{1/(1+\x)})--(10,.25)--cycle;
 \foreach \y/\name in {0/0,.25/25,.50/50,.75/75,1/100}{
   \ifdim \y pt=.25pt\relax\else\draw[gridclr,thin] (0,\y)--(10,\y);\fi
   \node[left,text=dim,font=\sffamily\footnotesize] at (-2.025,\y) {\name\%};
@@ -32,15 +34,16 @@
 \draw[ink,dash pattern=on 3.5pt off 2.4pt,line width=.95pt] (0,.25)--(10,.25);
 \draw[a,domain=0:10,samples=250,line width=1.35pt] plot (\x,{1/(1+\x)});
 \foreach \x in {0,1,3,10}{\fill[a] (\x,{1/(1+\x)}) circle[radius=1.9pt];}
-\node[anchor=west,text=a,font=\sffamily\bfseries] at (1.07,.855) {Claimant allowance};
-\draw[a,thin] (1.04,.855)--(.63,.855)--(.34,.76);
-\node[anchor=west] at (1.28,.585) {50\% at $T$};
-\draw[dim,thin] (1.27,.58)--(1.04,.514);
-\draw[dim,thin] (3,.285)--(3.33,.556)--(3.56,.556);
-\node[anchor=west] at (3.58,.556) {25\% at $3T$};
-\draw[dim,thin] (10,.121)--(9.67,.57)--(9.43,.57);
-\node[anchor=east] at (9.41,.57) {9.09\% at $10T$};
-\node[anchor=west,text=ink,font=\sffamily\bfseries\small] at (5.22,.356) {Fixed 25\% (PWLR)};
-\draw[dim,dashed,line width=.95pt] (4.61,.356)--(5.13,.356);
+\node[text=a,font=\sffamily\bfseries] at (1.60,.122) {Claimant share};
+\node[text=p,font=\sffamily\bfseries] at (5,.866) {Reserve share};
+% All callouts give the height of the claimant curve.
+\draw[a,thin] (1.04,.524)--(1.27,.619)--(1.44,.619);
+\node[anchor=west,text=a] at (1.45,.619) {50\% at $T$};
+\draw[a,thin] (3,.28)--(3.51,.619)--(3.71,.619);
+\node[anchor=west,text=a] at (3.72,.619) {25\% at $3T$};
+\draw[a,thin] (10,.121)--(9.46,.619)--(9.26,.619);
+\node[anchor=east,text=a] at (9.25,.619) {9.09\% at $10T$};
+\node[anchor=west,text=ink,font=\sffamily\bfseries\small] at (5.23,.36) {Fixed 25\% (PWLR)};
+\draw[ink,dash pattern=on 3.5pt off 2.4pt,line width=.95pt] (4.60,.36)--(5.14,.36);
 \end{tikzpicture}
 \end{document}

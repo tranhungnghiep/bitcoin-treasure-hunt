@@ -20,7 +20,9 @@ During the grace period, owners can migrate without a reserve deposit. The first
 
 [PWLR v0.16.0](https://github.com/dlite-hub/bips/blob/ab9fcf95b33c38c5008719c69905a7c72442f074/bip-pwlr.md) proposes a 25% ceiling for eligible pay-to-public-key outputs. Our rule allows the full redeemed amount less fees in the first block after grace, even for a competing claimant. It reaches 25% after three periods.
 
-![Owner migration at 100% during grace, then a declining claimant allowance. The grace period is schematic and independent of T. The hyperbola crosses 25% at three periods and reaches 9.09% after ten.](figures/curve.png)
+![Blue shows the grace period, whose length is independent of T. After grace the orange claimant share, including fees, and the green reserve share sum to 100%. The orange curve crosses the dashed 25% PWLR line at 3T and reaches 9.09% at 10T.](figures/curve.png)
+
+At each block after grace, the orange and green shares add up to 100%. At $T$, each gets half. At $3T$, the claimant gets 25% including the fee and the reserve gets 75%. The dashed line marks the fixed PWLR benchmark.
 
 [Two redemptions](results/v05/claims.csv) show who benefits relative to a delayed cutoff.
 

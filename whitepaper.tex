@@ -30,7 +30,7 @@ For one family, the treasure hunt ends when they find a lost wallet backup just 
 \topic{01\quad THE SPLIT}{A gradual alternative to a fixed share}
 Proof-of-Work Restricted Legacy Redemption (PWLR)~\sourcecite{2} proposes a 25\% ceiling on the claimant allowance for eligible pay-to-public-key outputs. We use that ceiling as a benchmark. Building on earlier work~\sourcecite{3}, we let the allowance decline over time.
 
-All eligible claims share one clock. Set $t=0$ at the first block after grace. Choose $T$~blocks to reach an even split. Adding $1/T$ of a reserve share per block gives a hyperbolic rule for a redemption of value $V$.
+The common clock starts at $t=0$ in the first block after grace. Choose $T$~blocks to reach an even split. Adding $1/T$ of a reserve share per block gives this hyperbolic split for value $V$.
 \[
  \underbrace{\frac{1-r(t)}{r(t)}=\frac{t}{T}}_{\text{reserve shares per claimant share}}
  \quad\Longrightarrow\quad
@@ -40,7 +40,7 @@ All eligible claims share one clock. Set $t=0$ at the first block after grace. C
 The claimant's payment plus the fee is capped at $\lfloor VT/(T+t)\rfloor$~satoshis. The rest goes to the reserve. Any unredeemed portion keeps the original clock.
 
 \includegraphics[width=\linewidth]{figures/curve.pdf}
-\note{\textbf{Figure~2.} The duration of grace is independent of $T$ and shown only for illustration. After grace, the allowance falls fastest at first, crosses 25\% at $3T$ and reaches 9.09\% at $10T$, versus 0.10\% if it halves each period.}
+\note{\textbf{Figure~2.} At each block after grace, the claimant share including the fee (orange) and the reserve share (green) sum to 100\%. The claimant share reaches 9.09\% at $10T$, versus 0.10\% if it halves each period. The blue band is illustrative. The duration of grace is independent of $T$.}
 
 \subhead{Why not postpone the cut?}
 Moving a cutoff postpones the drop from 100\% to 25\%. A one-block delay at the new cutoff still costs three quarters of a claim. Consider two redemptions of 120,000~satoshis each at $T/3$ and $T$.
@@ -69,7 +69,7 @@ A fixed 62.5\% share funds the reserve even sooner and treats both claims equall
 How much less could the reserve collect while claimants receive more? Compare our rule with the fixed quarter in PWLR~\sourcecite{2}. Hold redemption amounts and dates fixed and use the full allowance under each rule.
 
 \subhead{A budget for the first three periods}
-The orange area in Figure~2 shows the extra allowance before $3T$. Later redemptions can narrow the gap. If redemptions run at the cap of $C$ per block until $3T$, the cumulative shortfall reaches its maximum in the continuous model.
+Before $3T$, the vertical gap between the orange curve and the dashed 25\% line in Figure~2 measures the extra claimant share. Each extra satoshi reduces the reserve deposit by one satoshi. After $3T$, the curve falls below the line and later deposits can narrow the shortfall. In the continuous model, the largest cumulative shortfall occurs with redemptions at the cap of $C$ per block up to $3T$.
 \[
  C\int_0^{3T}\left(\frac{T}{T+t}-\frac14\right)dt
  = CT\left(\ln 4-\frac34\right)\approx 0.6363\,CT .
