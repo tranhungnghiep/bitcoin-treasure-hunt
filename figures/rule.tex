@@ -1,0 +1,71 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,amsmath,newtxmath}
+\usepackage[scale=.95]{tgheros}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{dim}{HTML}{425D6C}
+\definecolor{a}{HTML}{A94A0F}
+\definecolor{afill}{HTML}{CE6625}
+\definecolor{p}{HTML}{00665C}
+\definecolor{pf}{HTML}{00766C}
+\definecolor{gridclr}{HTML}{D2E0E0}
+\definecolor{owner}{HTML}{215B93}
+\definecolor{fog}{HTML}{F0F4F6}
+\definecolor{mint}{HTML}{E3F2EE}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,text=ink,inner sep=0pt,
+ iconstroke/.style={line cap=round,line join=round,line width=1.25pt}]
+% These are alternatives. Only the final route uses the split.
+\begin{scope}[yshift=1.48cm]
+\foreach \x/\right/\filltone in {0/5.69/fog,5.85/10.33/fog,10.49/16.4/mint}{
+  \fill[\filltone,rounded corners=3pt] (\x,5.80) rectangle (\right,7.24);
+}
+\draw[dim,iconstroke] (.46,6.53) circle (.225);
+\draw[dim,iconstroke] (.35,6.53)--(.44,6.44)--(.59,6.62);
+\draw[dim,iconstroke] (6.31,6.53) circle (.225);
+\draw[dim,iconstroke] (6.25,6.44)--(6.25,6.62) (6.37,6.44)--(6.37,6.62);
+\draw[p,iconstroke] (10.78,6.53)--(10.96,6.53) (11.13,6.69)--(10.96,6.69)--(10.96,6.37)--(11.13,6.37);
+\fill[a] (11.13,6.69) circle (.055);
+\fill[p] (11.13,6.37) circle (.055);
+\foreach \x/\head/\detail/\tone in {.89/{Migration or owner rescue}/{Outside this sharing rule}/ink,6.73/{No redemption}/{No reserve deposit}/ink,11.45/{Eligible redemption}/{Split the amount redeemed}/p}{
+  \node[anchor=west,font=\sffamily\bfseries\small,text=\tone] at (\x,6.78) {\head};
+  \node[anchor=west,text=dim] at (\x,6.27) {\detail};
+}
+
+\node[anchor=west,font=\sffamily\bfseries] at (.06,5.12) {Where 120,000 satoshis go};
+\node[anchor=west,text=dim] at (.06,4.45) {Time};
+\node[anchor=west,text=dim] at (2.73,4.45) {Payment and reserve shares};
+\node[anchor=east,text=a,font=\sffamily\bfseries\small] at (12.85,4.45) {Payment + fee};
+\node[anchor=east,text=p,font=\sffamily\bfseries\small] at (16.31,4.45) {Reserve};
+\draw[gridclr] (.03,4.11)--(16.37,4.11);
+\end{scope}
+\fill[owner!7,rounded corners=2pt] (0,4.76) rectangle (16.4,5.56);
+\node[anchor=west,text=owner,font=\sffamily\bfseries\small] at (.06,5.16) {Grace period};
+\fill[owner,rounded corners=1.4pt] (2.73,4.944) rectangle (8.51,5.376);
+\node[font=\sffamily\bfseries\footnotesize,text=white] at (5.62,5.16) {Owner migration};
+\node[anchor=west,text=owner,font=\sffamily\footnotesize] at (8.78,5.16) {All};
+\node[anchor=east,text=owner,font=\sffamily\bfseries] at (12.85,5.16) {120,000};
+\node[anchor=east,text=owner,font=\sffamily\bfseries] at (16.31,5.16) {0};
+\node[anchor=west,text=ink,font=\sffamily\bfseries\footnotesize] (boundary) at (.06,4.38) {Grace ends. Sharing begins for eligible redemptions.};
+\draw[dim,thin] ([xshift=5pt]boundary.east)--(16.37,4.38);
+\foreach \k/\name/\fraction/\gross/\deposit in {
+  0/{First block}/{All}/{120,000}/{0},
+  1/{1 period}/{1 of 2}/{60,000}/{60,000},
+  2/{2 periods}/{1 of 3}/{40,000}/{80,000},
+  3/{3 periods}/{1 of 4}/{30,000}/{90,000},
+  4/{4 periods}/{1 of 5}/{24,000}/{96,000}}{
+  \pgfmathtruncatemacro{\n}{\k+1}
+  \begin{scope}[yshift={(3.65-.82*\k)*1cm}]
+    \node[anchor=west] at (.06,0) {\name};
+    \foreach \i in {1,...,\n}{
+      \ifnum\i=1 \def\clr{afill}\else\def\clr{pf}\fi
+      \fill[\clr,rounded corners=1.4pt] ({2.73+5.83*(\i-1)/\n},-.216) rectangle ({2.68+5.83*\i/\n},.216);
+    }
+    \ifnum\k=0 \node[font=\sffamily\bfseries\footnotesize,text=white] at (5.62,0) {Claimant at $t=0$};\fi
+    \node[anchor=west,text=dim,font=\sffamily\footnotesize] at (8.78,0) {\fraction};
+    \node[anchor=east,text=a,font=\sffamily\bfseries] at (12.85,0) {\gross};
+    \node[anchor=east,text=p,font=\sffamily\bfseries] at (16.31,0) {\deposit};
+  \end{scope}
+}
+\end{tikzpicture}
+\end{document}

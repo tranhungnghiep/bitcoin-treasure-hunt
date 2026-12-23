@@ -1,0 +1,42 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,amsmath,newtxmath}
+\usepackage[scale=.95]{tgheros}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{dim}{HTML}{425D6C}
+\definecolor{a}{HTML}{A94A0F}
+\definecolor{p}{HTML}{00665C}
+\definecolor{gridclr}{HTML}{CCDADB}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,text=ink,inner sep=0pt,
+ ar/.style={-{Stealth[length=1.75mm]},line width=.85pt,rounded corners=3pt,draw=dim}]
+\node[anchor=west,font=\sffamily\bfseries] at (.04,3.96) {At confirmation};
+\node[anchor=east,text=dim] at (10.36,3.96) {330 blocks after grace ($T=990$)};
+\node[anchor=west,font=\sffamily\bfseries] at (11.62,3.96) {One block later};
+\draw[gridclr,dashed] (10.89,.01)--(10.89,4.16);
+\fill[ink,rounded corners=3pt] (.02,1.01) rectangle (2.70,2.59);
+\node[white,font=\sffamily\bfseries\large] at (1.36,2.06) {120,000};
+\node[white] at (1.36,1.54) {sat redeemed};
+\draw[ar] (2.70,2.01)--(3.16,2.01)--(3.16,2.71)--(3.65,2.71);
+\draw[ar] (2.70,1.54)--(3.16,1.54)--(3.16,.80)--(3.65,.80);
+\fill[a!7,rounded corners=3pt] (3.72,1.82) rectangle (10.35,3.51);
+\fill[p!8,rounded corners=3pt] (3.72,.04) rectangle (10.35,1.52);
+\node[anchor=west,text=a,font=\sffamily\bfseries] at (3.94,3.15) {75\%};
+\node[anchor=east,text=a,font=\sffamily\bfseries] at (10.11,3.15) {90,000 sat allowance};
+\node[anchor=west] at (3.94,2.65) {Claimant receives};
+\node[anchor=east,font=\sffamily\bfseries\small] at (10.11,2.65) {89,000 sat};
+\node[anchor=west] at (3.94,2.16) {Confirming miner's fee};
+\node[anchor=east,font=\sffamily\bfseries\small] at (10.11,2.16) {1,000 sat};
+\node[anchor=west,text=p,font=\sffamily\bfseries] at (3.94,1.05) {25\%};
+\node[anchor=east,text=p,font=\sffamily\bfseries] at (10.11,1.05) {30,000 sat deposit};
+\node[anchor=west] at (3.94,.51) {Payments start in the next block.};
+\draw[ar] (10.35,.80)--(11.19,.80)--(11.19,2.70)--(11.61,2.70);
+\draw[ar] (11.19,.80)--(11.61,.80);
+\foreach \y/\amt/\desc in {2.70/{14 sat}/{to the next miner},.80/{29,986 sat}/{left in the reserve}}{
+ \fill[p!8,rounded corners=3pt] (11.68,\y-.746) rectangle (16.37,\y+.746);
+ \node[text=p,font=\sffamily\bfseries\large] at (14.02,\y+.245) {\amt};
+ \node at (14.02,\y-.28) {\desc};
+}
+\end{tikzpicture}
+\end{document}

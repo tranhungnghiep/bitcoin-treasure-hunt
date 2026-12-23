@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Bitcoin Treasure Hunt · Sharing calculator</title>
+<style>
+:root{--ink:#142f45;--sea:#00685f;--muted:#466175;--line:#d5dfdf;--warm:#b65319;--sand:#fbf1e6;--foam:#e5f3ef}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f6f8f7;font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white}
+nav,main,footer{max-width:1090px;margin:auto;padding:0 25px}
+nav,nav div,nav strong,.row,.legend,.presets,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+nav,.row{justify-content:space-between}nav{padding-block:17px}nav a{color:white;font-size:14px}
+nav svg{width:30px;height:30px}
+a{color:var(--sea);text-underline-offset:4px}
+main{padding-block:34px}
+h1,h2,p,figure{margin:0}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.14;letter-spacing:-.03em}
+h1{font-size:clamp(34px,4vw,48px);margin:8px 0 10px}h2{font-size:29px;margin:4px 0 10px}
+p{color:var(--muted);max-width:78ch}small,.help,figcaption{font-size:14px;color:var(--muted)}
+.kicker{font-size:12px;font-weight:750;color:var(--sea);letter-spacing:.13em;text-transform:uppercase}
+button,select,input{color:inherit;background:white;font:inherit;min-width:0;max-width:100%;border:1px solid #b3c4c7;border-radius:6px;padding:9px 11px}
+select,input{width:100%;margin-top:6px;font-size:16px;font-weight:400}
+button{cursor:pointer;font-size:14px;font-weight:600;color:var(--sea)}
+button:hover,button.active{color:#fff;background:var(--sea);border-color:var(--sea)}
+:focus-visible{outline:3px solid #ca6825;outline-offset:2px}
+button:active{transform:translateY(1px)}
+label{display:block;font-size:14px;font-weight:600;min-width:0}
+.presets{gap:7px}.presets button{padding:6px 11px}.presets .help{margin-right:6px}
+.controls{margin:20px 0 0;display:grid;grid-template-columns:1fr 1fr 1.8fr;align-items:end;gap:16px}
+.controls .presets{padding-bottom:4px;justify-content:flex-end}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:26px;margin-top:21px}
+.grid{display:grid;grid-template-columns:minmax(245px,.86fr) minmax(0,1.8fr);gap:35px;align-items:start;margin-top:22px}
+.grid>*{min-width:0}.params{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wide{grid-column:1/-1}
+.ref{font-size:13px;padding:4px 10px;background:var(--foam);color:var(--sea);font-weight:650;border-radius:5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.stats strong{display:block;font-size:clamp(22px,2.5vw,30px);line-height:1.3;letter-spacing:-.025em}
+.stats div:first-child strong{color:var(--warm)}
+.stats div:last-child strong{color:var(--sea)}
+.bar{border-radius:5px;overflow:hidden;gap:0;margin:14px 0 7px;height:13px;background:#dde6e7}
+.bar i{height:100%;transition:width .15s}
+.net,.orange:before{background:var(--warm)}.fee{background:#e8ad73}.reserve,.teal:before{background:var(--sea)}
+.legend{gap:13px;font-size:13px;color:var(--muted);padding-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span:before{content:"";display:inline-block;width:18px;height:3px}
+.legend .fixed:before{border-top:2px dashed var(--muted);height:0}
+.note{background:var(--foam);padding:13px 15px;border-radius:6px;margin-top:14px;font-size:15px;color:var(--ink)}
+.bad,[role=alert]{background:var(--sand);color:#853407}
+[role=alert]{padding:10px;margin-top:15px}
+[hidden]{display:none!important}
+.plot{display:block;overflow:visible;width:100%;height:auto;margin:8px 0 5px}
+input[type=range]{accent-color:var(--sea);cursor:pointer;padding:0;min-height:22px;margin:7px 0 2px}
+.fine{margin-top:12px}
+hr{border:0;border-top:1px solid var(--line);margin:21px 0}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:9px 3px;overflow-wrap:anywhere}
+th:first-child{text-align:left;font-weight:500}td:nth-child(2),thead th:nth-child(2){color:var(--sea);font-weight:650}th{color:var(--muted)}
+details{margin-top:18px}summary{cursor:pointer;color:var(--sea);font-weight:600}
+details p{font-size:14px;margin-top:9px}
+footer{padding-bottom:33px;color:var(--muted);font-size:14px}
+@media(max-width:820px){.controls{grid-template-columns:1fr 1fr}.controls .presets{grid-column:1/-1;justify-content:start;padding:0}.grid{grid-template-columns:1fr;gap:22px}.panel{padding:20px}.params{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){nav,main,footer{padding-inline:15px}nav{gap:10px}main{padding-top:24px}.panel{padding:15px}.row{gap:6px}h2{font-size:25px}.params,.controls{gap:10px}body{font-size:15px}.stats{gap:7px}.stats strong{font-size:22px}.stats small,label{font-size:13px}.presets button{font-size:13px;padding:6px 8px}table{font-size:12px}td{word-break:break-all}.legend{gap:9px}th:first-child{width:28%}figure .row{align-items:start}select,input{padding-inline:7px}.legend span:before{width:11px}}
+</style>
+</head>
+<body>
+<header><nav aria-label="Documents">
+<strong><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="12" height="28" rx="2" fill="#edaa75"/><rect x="16" y="1" width="13" height="13" rx="2" fill="#73d5c2"/><rect x="16" y="17" width="13" height="12" rx="2" fill="#73d5c2"/></svg>Bitcoin Treasure Hunt</strong>
+<div><a href="Bitcoin-Treasure-Hunt-White-Paper-v0.5.pdf">White paper</a><a href="Bitcoin-Treasure-Hunt-Technical-Notes-v0.5.pdf">Technical notes</a></div>
+</nav></header>
+<main>
+<div class="kicker">Sharing calculator &nbsp; / &nbsp; Draft 0.5</div>
+<h1>Who gets what, and when?</h1>
+<p>This rule concerns only dormant coins left vulnerable after a future migration. Inactivity alone never makes a coin eligible. Try different confirmation times for an eligible claim.</p>
+<noscript>Enable JavaScript to calculate the split locally.</noscript>
+<div class="controls">
+<label>Period T · blocks<input id="period" type="number" min="1" max="99999" required value="990"></label>
+<label>Minimum gross share<select id="minimum"><option value="0">No floor</option><option value="8">12.5%</option><option value="4">25%</option></select></label>
+<div class="presets" aria-label="Load example"><button id="pair">Two claims</button><button id="stress">Full blocks</button><button id="policy">5,000 BTC limit</button></div>
+</div>
+<div id="error" role="alert" hidden></div>
+<div id="outputs">
+<section class="panel">
+<div class="row"><span class="kicker">01 &nbsp; / &nbsp; One redemption</span><span class="ref" id="ratio"></span></div>
+<h2>Divide the redeemed amount</h2>
+<p>During grace, owners can migrate without a reserve deposit. This calculator starts at the first block after grace (t = 0). The claimant keeps one share and the reserve gains one share per period.</p>
+<div class="grid">
+<div class="params">
+<label class="wide">Redeemed amount · sat<input id="amount" type="number" min="1" max="100000000" value="120000" required></label>
+<label class="wide">Ordinary fee · sat<input id="fee" type="number" min="0" max="100000000" required value="1000"></label>
+<label class="wide">Blocks elapsed at confirmation<input type="number" id="elapsed" min="0" max="9900" required value="330"></label>
+<div class="wide">
+<input type="range" min="0" max="9900" value="330" id="time" aria-label="Elapsed blocks, from zero to ten periods">
+<div class="presets" id="jump"><button data-time="0">Start</button><button data-time="1">T</button><button data-time="2">2T</button><button data-time="3">3T</button><button data-time="10">10T</button></div>
+</div>
+<div class="help wide">T sets the time to a 50/50 split. The grace period is separate. Use the slider to follow the curve up to 10T.</div>
+</div>
+<div>
+<div class="stats" aria-live="polite">
+<div><small>Net to claimant · sat</small><strong id="net"></strong></div>
+<div><small>Reserve deposit · sat</small><strong id="dep"></strong></div>
+</div>
+<div class="bar" aria-hidden="true"><i class="net" id="barNet"></i><i class="fee" id="barFee"></i><i class="reserve" id="barDep"></i></div>
+<p class="help" id="split"></p>
+<figure>
+<div class="legend"><span class="orange">Gross share</span><span class="fixed">Fixed 25%</span></div>
+<svg class="plot" id="curve" role="img" aria-label="Gross claimant share after grace, compared with one quarter"></svg>
+<figcaption id="comparison"></figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="panel">
+<div class="row"><span class="kicker">02 &nbsp; / &nbsp; The reserve</span><span class="ref" id="unit"></span></div>
+<h2>Follow deposits and miner payments</h2>
+<p>This separate experiment uses the same period and floor. Both rules process identical amounts in identical blocks. Only reserve payments appear here. Ordinary fees go directly to confirming miners.</p>
+<div class="grid">
+<div>
+<div class="params">
+<label class="wide">Redemptions<select id="path"><option value="pair">Two 120,000 sat claims</option><option value="full">Full every block</option><option value="sparse">Full every fourth block</option><option value="early">Full for the first period only</option><option value="late">Full starting at T</option></select></label>
+<label class="wide">Cap per block · BTC<select id="cap"><option value="100000000">1</option><option value="50000000">0.5</option><option value="10000000">0.1</option><option value="1000000">0.01</option></select></label>
+<label>Divisor K<input type="number" min="1" max="1000000" required id="divisor" value="2016"></label>
+<label>Blocks counted<input type="number" id="count" min="1" max="999999" required value="991"></label>
+<div class="presets wide" id="ends"><button data-end="1">T</button><button data-end="3">3T</button><button data-end="6">6T</button><button data-end="10">10T</button></div>
+<p id="pathInfo" class="help wide"></p>
+</div>
+<div class="note"><span id="story"></span> <span id="closing"></span></div>
+</div>
+<figure>
+<div class="row"><div class="legend"><span class="teal">Hyperbolic</span><span class="fixed">Fixed 25%</span></div>
+<select id="metric" style="width:auto;font-size:14px" aria-label="Cumulative series to plot"><option value="D">Total deposits</option><option value="P">Paid to miners</option><option value="B">Reserve balance</option></select></div>
+<svg class="plot" id="history" role="img" aria-label="Two reserve ledgers over the selected blocks"></svg>
+<figcaption id="endLabel"></figcaption>
+<table aria-label="Final ledger totals"><thead><tr><th id="units"></th><th>Hyperbolic</th><th>Fixed 25%</th></tr></thead>
+<tbody><tr><th>Deposited</th><td id="rD"></td><td id="qD"></td></tr>
+<tr><th>Paid out</th><td id="rP"></td><td id="qP"></td></tr><tr><th>Balance</th><td id="rB"></td><td id="qB"></td></tr></tbody></table>
+</figure>
+</div>
+<hr>
+<p id="budget"></p>
+<details><summary>How to read the calculations</summary>
+<p>Migration and owner rescue fall outside this rule. We assume eligible redemptions and full use of the gross allowance. Given amount v and time t, the gross ceiling is floor(v × max{minimum, T / (T + t)}). The fee comes out of this ceiling. The fixed reference uses floor(v / 4). The first chart shows fractions before rounding. The 5,000 BTC example loads the maximum whole period for that budget under a 1 BTC cap. Increase T by one block and compare the strict limit.</p>
+<p>Both reserves start empty. In each block a miner receives floor(opening balance / K). Only then does the new deposit enter the reserve. A balance below K satoshis pays nothing until more arrives. The number of blocks counted includes t = 0. A block count of 3T ends just before the quarter crossing.</p>
+<p>The strict transition limit compares cumulative deposits over any common path with at most one redemption per block. Before 3T the worst amount in each block is either the cap or one satoshi below it for the caps here. After 3T the difference can no longer increase. See Technical Notes §§3 and 4.</p>
+<p>Inputs are limited to keep integer arithmetic exact and total redemptions below one million BTC. This experiment holds the cap constant. It models no eligibility decisions, queue, wallet behavior or market response.</p>
+</details>
+</section>
+</div>
+</main>
+<footer>Hung-Nghiep Tran · <a href="mailto:thnsci@gmail.com">thnsci@gmail.com</a> · 24 December 2026 · All calculations run locally. This discussion draft has no connection to a wallet or a live network.</footer>
+
+<script id="model">
+"use strict";
+// Integer amounts in satoshis. Inputs in the page keep products below 2^53.
+var BTH = (function () {
+  function allowance(v,t,T,den) {
+    var g = Math.floor(v*T/(T+t));
+    return den ? Math.max(g, Math.floor(v/den)) : g;
+  }
+  function claim(v,t,T,den,fee) {
+    var g=allowance(v,t,T,den);
+    return {gross:g, net:fee>g ? null : g-fee, deposit:v-g};
+  }
+  // All caps offered here are multiples of four. See Technical Notes §3.
+  function limit(T,C) {
+    if (C%4) throw Error("Choose a cap divisible by four.");
+    var total=0, edge=(C-1)*T, last=C/4-1;
+    for (var t=0;t<3*T;t++) {
+      // For C divisible by 4 the last full group's final amount is at least as good as C.
+      total+=Math.floor(edge/(T+t))-last;
+    }
+    return total;
+  }
+  function ledger(T,den,C,K,n,path) {
+    var first=Math.floor(T/3), D=0,P=0,B=0,Dq=0,Pq=0,Bq=0;
+    var maxE=0,maxZ=0,peak=0,points=[[0,0,0,0,0,0,0]],stride=Math.ceil(n/450);
+    for (var t=0;t<n;t++) {
+      var v=0;
+      if(path==="pair") { if (t===first || t===T) v=120000; }
+      else if (path==="full" || (path==="sparse" && t%4===0) ||
+               (path==="early" && t<T) || (path==="late" && t>=T)) v=C;
+      P+=Math.floor(B/K); Pq+=Math.floor(Bq/K);
+      D+=v-allowance(v,t,T,den); Dq+=v-Math.floor(v/4);
+      B=D-P; Bq=Dq-Pq;
+      if (Dq-D>maxE) { maxE=Dq-D; peak=t+1; }
+      maxZ=Math.max(maxZ,Bq-B);
+      if ((t+1)%stride===0 || t===n-1 || (path==="pair" &&
+          (t===first-1 || t===first || t===T-1 || t===T))) {
+        points.push([t+1,D,Dq,P,Pq,B,Bq]);
+      }
+    }
+    return {r:{D:D,P:P,B:B},q:{D:Dq,P:Pq,B:Bq},maxE:maxE,maxZ:maxZ,peak:peak,points:points};
+  }
+  return {allowance:allowance,claim:claim,limit:limit,ledger:ledger};
+}());
+</script>
+<script>
+"use strict";
+const el = id=>document.getElementById(id);
+const val = id=>Number(el(id).value);
+const put = (id,s)=>{el(id).textContent=s};
+const num = (v,k=0)=>v.toLocaleString("en-US",{maximumFractionDigits:k});
+const btc = v=>num(v/1e8,8);
+const rate = (t,T,f)=>Math.max(T/(T+t),f ? 1/f : 0);
+const pct = x=>num(x*100,3)+"%";
+const ink="#466175",orange="#b65319",teal="#00685f";
+function plot(id,series,maximum,extent,ticks,fmt,xFmt,dot){
+  const root=el(id), w=Math.max(root.clientWidth,245), h=w<420?160:173;
+  const left=Math.min(82,Math.max(...[0,.5,1].map(x=>fmt(x*maximum).length))*7+12), right=w-18, top=13, bottom=h-25;
+  const X=x=>left+x/extent*(right-left), Y=y=>bottom-y/maximum*(bottom-top);
+  const label=(x,y,text,anchor="middle")=>'<text x="'+x+'" y="'+y+'" fill="'+ink+'" font-size="11" text-anchor="'+anchor+'">'+text+'</text>';
+  let s="";
+  for(let i=0;i<=ticks;i++){
+    let y=i*maximum/ticks;
+    s+='<path d="M'+left+" "+Y(y)+"H"+right+'" stroke="#dce5e4"/>'+label(left-7,Y(y)+4,fmt(y),"end");
+  }
+  for(let i=0;i<xFmt.length;i++) {
+    s+=label(X(extent*i/(xFmt.length-1)),h-5,xFmt[i],i===0?"start":i===xFmt.length-1?"end":"middle");
+  }
+  for (const data of series) {
+    const poly=data.p.map(([x,y])=>X(x).toFixed(2)+","+Y(y).toFixed(2)).join(" ");
+    s+='<polyline fill="none" points="'+poly+'" stroke="'+data.color+'" stroke-width="'+(data.dash?2:3)+'" stroke-linejoin="round" '+(data.dash?'stroke-dasharray="5 4"':'')+'/>';
+  }
+  if(dot) s+='<path d="M'+X(dot[0])+' '+bottom+'V'+Y(dot[1])+'" stroke="'+orange+'" stroke-dasharray="3 3"/><circle cx="'+X(dot[0])+'" cy="'+Y(dot[1])+'" r="5" fill="'+orange+'" stroke="white" stroke-width="1.5"/>';
+  root.setAttribute("viewBox","0 0 "+w+" "+h);
+  root.innerHTML=s;
+}
+function one(T,f) {
+  const v=val("amount"),t=val("elapsed"),fee=val("fee"),a=BTH.claim(v,t,T,f,fee),ok=a.net!==null;
+  const q=Math.floor(v/4),diff=a.gross-q;
+  put("ratio",pct(rate(t,T,f))+" gross");
+  put("net",ok?num(a.net):"Infeasible"); put("dep",num(a.deposit));
+  el("split").classList.toggle("bad",!ok);
+  put("split",ok?num(a.gross)+" sat gross includes a "+num(fee)+" sat fee.":"The fee exceeds the "+num(a.gross)+" sat ceiling. The deposit shown is the minimum required. No transfer takes place.");
+  for (const [id,m] of [["barNet",a.net],["barFee",fee],["barDep",a.deposit]]) el(id).style.width=(ok?100*m/v:0)+"%";
+  put("comparison","At block offset "+num(t)+", the gross allowance is "+(diff===0?"the same as":num(Math.abs(diff))+" sat "+(diff>0?"higher":"lower")+" than")+" the fixed quarter ("+num(q)+" sat).");
+  const p=Array.from({length:301},(_,i)=>[i/30,rate(i/30,1,f)]);
+  plot("curve",[{p:[[0,.25],[10,.25]],color:ink,dash:true},{p,color:orange}],1,10,4,pct,["0","2T","4T","6T","8T","10T"],[t/T,rate(t,T,f)]);
+}
+let run,cache,limitKey,limitValue;
+function many(T,f) {
+  const C=val("cap"),K=val("divisor"),n=val("count"),path=el("path").value,small=path==="pair";
+  const key=[T,f,C,K,n,path].join("/");
+  if(cache!==key){run=BTH.ledger(T,f,C,K,n,path);cache=key}
+  if(limitKey!==T+"/"+C) {limitValue=BTH.limit(T,C);limitKey=T+"/"+C}
+  const units=small?"sat":"BTC",money=small?v=>num(v):btc,metric=el("metric").value;
+  put("unit","First "+num(n)+(n===1?" block":" blocks")); put("units",units);
+  put("pathInfo",small?"Two 120,000 sat redemptions at offsets "+num(Math.floor(T/3))+" and "+num(T)+". Include at least "+num(T+1)+" blocks to see both.":"Each active block redeems the cap. Empty blocks still pay from the opening reserve.");
+  put("story",run.maxE>0?"The reserve’s largest deposit shortfall against 25% is "+money(run.maxE)+" "+units+", first reached after "+num(run.peak)+(run.peak===1?" block.":" blocks."):"The reserve has no cumulative deposit shortfall against 25% during this run.");
+  const gap=run.q.D-run.r.D;
+  put("closing",gap===0?"Both reserves end with the same total deposits.":("By the last block, the hyperbolic rule has collected "+money(Math.abs(gap))+" "+units+(gap>0?" less":" more")+" than the fixed quarter."));
+  const col={D:1,P:3,B:5}[metric];
+  const cols=[col,col+1].map((c,i)=>({p:run.points.map(row=>[row[0],row[c]]),color:i?ink:teal,dash:i===1}));
+  const max=Math.max(2,...cols[0].p.map(q=>q[1]),...cols[1].p.map(q=>q[1]));
+  const scale=small?1:1e8;
+  const vert=y=>small?num(y):num(y/scale,y/scale>=100?0:y/scale>=1?2:8);
+  plot("history",cols,max,n,2,vert, n>=4?["0",num(n/2,1),num(n)+" blocks"]:["0",num(n)+(n===1?" block":" blocks")]);
+  put("endLabel","Values in "+units+" through block offset "+num(n-1)+". "+(n>450?"Chart samples the ledger. Totals use every block.":"Balances are measured after each block."));
+  for (const rule of ["r","q"]) for (const field of ["D","P","B"]) put(rule+field,money(run[rule][field]));
+  put("budget","Across all possible redemption paths at this cap, the strict upper limit on the deposit shortfall is "+btc(limitValue)+" BTC. It can be reached after "+num(3*T)+" blocks. This bound includes all offsets, even those outside the selected chart.");
+}
+const names=["period","amount","fee","elapsed","divisor","count"];
+function draw(){
+  const T=val("period"),f=val("minimum");
+  if(el("period").validity.valid) el("time").max=el("elapsed").max=10*T;
+  const invalid=names.map(el).find(x=>!x.validity.valid);
+  el("error").hidden=!invalid;
+  for(const section of document.querySelectorAll(".panel")) {
+    section.querySelector("figure").hidden=!!invalid;
+    for(const node of section.querySelectorAll(".stats,.bar,.note,.ref,#split,#budget,#pathInfo")) node.hidden=!!invalid;
+  }
+  if(invalid) {
+    put("error",invalid.parentNode.firstChild.textContent+" requires a whole number between "+num(+invalid.min)+" and "+num(+invalid.max)+".");
+    return;
+  }
+  el("time").value=val("elapsed");
+  for(const b of document.querySelectorAll("[data-time]")) b.classList.toggle("active",val("elapsed")===T*b.dataset.time);
+  for(const b of document.querySelectorAll("[data-end]")) b.classList.toggle("active",val("count")===T*b.dataset.end);
+  one(T,f);many(T,f);
+}
+for(const id of [...names,"time","path","cap","minimum","metric"]) el(id).addEventListener("input",()=>{
+  if(id==="time")el("elapsed").value=el("time").value;
+  draw();
+});
+el("period").addEventListener("change",()=>{
+  if(el("period").validity.valid && val("elapsed")>10*val("period")) el("elapsed").value=10*val("period");
+  draw();
+});
+for (const b of document.querySelectorAll("[data-time]")) b.onclick=()=>{el("elapsed").value=b.dataset.time*val("period");draw()};
+for (const b of document.querySelectorAll("[data-end]")) b.onclick=()=>{el("count").value=b.dataset.end*val("period");draw()};
+function preset(full,limit) {
+  const data={period:full?52560:990,minimum:0,amount:120000,fee:1000,elapsed:full?157680:330,divisor:2016,cap:100000000,count:full?157680:991,path:full?"full":"pair",metric:"D"};
+  if(limit){data.period=7857; data.elapsed=7857; data.count=23571;}
+  for(const id in data)el(id).value=data[id];
+  draw();
+}
+el("pair").onclick=()=>preset(false);
+el("stress").onclick=()=>preset(true);
+el("policy").onclick=()=>preset(true,true);
+window.addEventListener("resize",draw);
+draw();
+</script>
+</body>
+</html>

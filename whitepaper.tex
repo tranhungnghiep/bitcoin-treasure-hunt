@@ -1,141 +1,130 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=24mm,top=23mm,bottom=24mm,headheight=15pt,headsep=16pt,footskip=30pt]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{newtxtext,amsmath,newtxmath,microtype}
-\usepackage[scale=.91]{tgheros}
-\usepackage{booktabs,tabularx,graphicx,xcolor,colortbl,fancyhdr,hyperref}
-\definecolor{navy}{HTML}{163E62}
-\definecolor{sea}{HTML}{006E68}
-\definecolor{ink}{HTML}{172C3C}
-\definecolor{slate}{HTML}{435C6C}
-\hypersetup{colorlinks,urlcolor=sea,linkcolor=sea,pdftitle={Bitcoin Treasure Hunt: Time-Dependent Revenue Sharing for Legacy Bitcoin Claims},pdfauthor={Hung-Nghiep Tran}}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\sffamily\bfseries\color{navy}Bitcoin Treasure Hunt}
-\fancyhead[R]{\small\sffamily\color{slate}White paper\quad / \quad Discussion draft 0.4}
-\fancyfoot[L]{\small\sffamily\color{slate}Hung-Nghiep Tran\quad / \quad 21 December 2026}
-\fancyfoot[R]{\small\sffamily\color{sea}\bfseries\thepage\enspace/ \enspace3}
-\renewcommand{\headrulewidth}{.35pt}
-\renewcommand{\footrulewidth}{.35pt}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt plus 1pt minus 1pt}
-\linespread{1.055}
-\setlength{\emergencystretch}{1em}
-\newcommand{\subhead}[1]{\par\addvspace{9pt}{\sffamily\large\bfseries\color{sea}#1}\par\nobreak}
-\newcommand{\lead}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}\raggedright #1}}\par\endgroup}
-\newcommand{\headline}[1]{{\sffamily\bfseries\color{navy}\fontsize{22}{25}\selectfont #1\par}}
-\newcommand{\refitem}[2]{\par\hangindent=1.7em\noindent\makebox[1.7em][l]{\textcolor{sea}{[#1]}}#2\par}
+\newcommand{\kind}{White paper}
+\newcommand{\pages}{4}
+\input{layout}
+\linespread{1.10}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\hypersetup{pdftitle={Bitcoin Treasure Hunt: A Time-Based Split Between Legacy Claimants and Future Miners}}
 \begin{document}
 \color{ink}
-{\fontsize{30}{33}\sffamily\bfseries\color{navy}\selectfont Bitcoin Treasure Hunt\par}
-{\Large\sffamily\color{sea}Time-Dependent Revenue Sharing for Legacy Bitcoin Claims\par}
-{\small\textbf{Hung-Nghiep Tran}\quad University of Information Technology, VNU-HCM, Vietnam\\
-\href{mailto:nghiepth@uit.edu.vn}{nghiepth@uit.edu.vn}\quad$\cdot$\quad 21 December 2026\par}
+\pdfbookmark[1]{The proposal}{opening}
+{\sffamily\bfseries\fontsize{31}{34}\selectfont Bitcoin Treasure Hunt\par}
+{\sffamily\color{sea}\fontsize{15}{18}\selectfont A Time-Based Split Between Legacy Claimants and Future Miners\par}
+\vspace{1pt}\byline
+\subhead{A rule for dormant coins left vulnerable after migration}
+This proposal applies only to dormant coins left vulnerable after a future move to post-quantum signatures. For these coins, a valid signature under the old rules might no longer distinguish a returning owner from another claimant. Inactivity alone never makes a coin eligible.
 
-\subhead{What should happen to the coins left behind?}
-Suppose Bitcoin gives owners a grace period to move funds to post-quantum outputs without a special deduction. Some may later prove prior control through a separate recovery process [2]. For the coins left behind, a valid signature alone may no longer distinguish a returning owner from another claimant.
+Draft BIP~361~\sourcecite{1} would give owners time to move their coins. Some could later prove prior control through a separate rescue procedure. Both routes fall outside the sharing rule.
 
-A freeze can lock out the owner. Full redemption can give someone else the entire value. For outputs the community chooses to keep redeemable, consider a recovery reward that declines with time. The claimant keeps part of each redemption. The rest enters a reserve that pays future miners for securing Bitcoin.
+If the community allows any of these remaining coins to be redeemed, we propose dividing each redemption between the claimant and a reserve for future miners. The reserve spreads its share across many blocks to help pay for mining. Coins that stay put contribute nothing.
 
-Think of an heir searching for a family wallet backup. In this treasure hunt, the reward starts at full value and falls with each block after activation. The rule sets no expiry date.
+\boxnote{\sffamily\bfseries\fontsize{11.5}{14}\selectfont Time to migrate. One share for the claimant. One more share for the reserve each period.\par
+\vspace{3pt}\normalfont\normalsize During grace, owners can migrate without a reserve deposit. After grace, the claimant's share falls from the full amount to half after one period, a third after two and a quarter after three.}
 
-\lead{\textbf{One share for the claimant. One more share for the reserve each period.}\\
-The claimant keeps half after one period, a third after two and a quarter after three. The reserve receives the rest only when the claim settles.}
+\includegraphics[width=\linewidth]{figures/rule.pdf}
+\note{\textbf{Figure~1.} Each row is an alternative use of the same 120,000 satoshis. The full amount covers payment and fee in either of the first two rows. After $t=0$, the reserve fraction (green) grows with each block.}
 
-\subhead{One clock for all eligible outputs}
-Let $H$ be the first block after grace and $T>0$ the number of blocks until equal division. For a claim of value $V$ confirmed $t$ blocks after $H$, the split before rounding is
-\[
- \underbrace{V\,\frac{T}{T+t}}_{\text{claimant allowance, including fees}}
- \qquad+\qquad
- \underbrace{V\,\frac{t}{T+t}}_{\text{reserve deposit}}
- \quad=\quad V .
-\]
-At $H$ the claimant can use all of $V$ and the reserve receives zero. The share changes every block. The claimant pays the transaction fee out of the allowance. Any unredeemed balance stays on the original clock and contributes nothing until redeemed.
-
-\begin{center}
-\includegraphics[width=.97\linewidth]{figures/mechanism.pdf}
-\end{center}
-{\small\color{slate}\textbf{Figure 1.} After $k$ periods, the claimant gets one of $k+1$ equal shares. The curve meets the 25\% claimant ceiling in Proof-of-Work Restricted Legacy Redemption (PWLR) [3] at $3T$. Only the split is compared. Figure from [1].\par}
-
-\textbf{Who qualifies?} Dormancy alone does not establish abandonment. Eligibility is a separate decision. A returning owner and any other eligible signer face the same split. If two people claim the same output, this rule cannot decide who should prevail.
+\subhead{Whose treasure?}
+For one family, the treasure hunt ends when they find a lost wallet backup just after grace expires. They have no separate proof of prior control. A permanent freeze could lock them out forever. If the coins qualify for redemption, the family could still claim the full amount less the fee in the first block. An equally valid competing claim gets the same terms.
 \newpage
-\headline{Why choose this curve?}
-Start with a single policy choice. \emph{How long should it take for the reserve to receive as much as the claimant?} Call that interval $T$. If the reserve gains one share every $T$ blocks while the claimant keeps one, their ratio rises linearly as $t/T$. The claimant fraction must then be the hyperbola $1/(1+t/T)$.
+\topic{01\quad THE SPLIT}{A gradual alternative to a fixed share}
+Proof-of-Work Restricted Legacy Redemption (PWLR)~\sourcecite{2} proposes a 25\% ceiling on the claimant allowance for eligible pay-to-public-key outputs. We use that ceiling as a benchmark. Building on earlier work~\sourcecite{3}, we let the allowance decline over time.
 
-\subhead{A steeper initial decline and a long tail}
-With a fixed share, waiting leaves the allowance unchanged. Both declining rules below pay half at $T$. The hyperbola makes waiting more costly at first, yet leaves a larger allowance after $T$. At $10T$ it pays over 90 times as much as the exponential.
-\begin{center}
-\small\sffamily
-\renewcommand{\arraystretch}{1.29}
-\begin{tabularx}{\linewidth}{Xrrrrrr}
+All eligible claims share one clock. Set $t=0$ at the first block after grace. Choose $T$~blocks to reach an even split. Adding $1/T$ of a reserve share per block gives a hyperbolic rule for a redemption of value $V$.
+\[
+ \underbrace{\frac{1-r(t)}{r(t)}=\frac{t}{T}}_{\text{reserve shares per claimant share}}
+ \quad\Longrightarrow\quad
+ \underbrace{r(t)=\frac{T}{T+t}}_{\text{claimant fraction}}\,,\qquad
+ \underbrace{V\frac{t}{T+t}}_{\text{reserve deposit}} .
+\]
+The claimant's payment plus the fee is capped at $\lfloor VT/(T+t)\rfloor$~satoshis. The rest goes to the reserve. Any unredeemed portion keeps the original clock.
+
+\includegraphics[width=\linewidth]{figures/curve.pdf}
+\note{\textbf{Figure~2.} The duration of grace is independent of $T$ and shown only for illustration. After grace, the allowance falls fastest at first, crosses 25\% at $3T$ and reaches 9.09\% at $10T$, versus 0.10\% if it halves each period.}
+
+\subhead{Why not postpone the cut?}
+Moving a cutoff postpones the drop from 100\% to 25\%. A one-block delay at the new cutoff still costs three quarters of a claim. Consider two redemptions of 120,000~satoshis each at $T/3$ and $T$.
+
+\begingroup\small\sffamily
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{Xrrrr}
 \toprule
-\textbf{Claimant share} & \textbf{Activation} & $T/2$ & $T$ & $2T$ & $4T$ & $10T$\\
+ & \multicolumn{2}{c}{Claimant allowance} & \multicolumn{2}{c}{Reserve deposits}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Rule & At $T/3$ & At $T$ & At $T/3$ & Total\\
 \midrule
-Fixed quarter & 25\% & 25\% & 25\% & 25\% & 25\% & 25\%\\
-Exponential $2^{-t/T}$ & 100\% & 70.71\% & 50\% & 25\% & 6.25\% & 0.10\%\\
-\rowcolor{sea!7}\textbf{Hyperbolic} & \textbf{100\%} & \textbf{66.67\%} & \textbf{50\%} & \textbf{33.33\%} & \textbf{20\%} & \textbf{9.09\%}\\
+Fixed 25\%~\sourcecite{2} & 30,000 & 30,000 & 90,000 & 180,000\\
+Full until $T/2$, then 25\% & 120,000 & 30,000 & 0 & 90,000\\
+\rowcolor{mist}\textbf{Hyperbolic} & \textbf{90,000} & \textbf{60,000} & \textbf{30,000} & \textbf{90,000}\\
+Fixed 62.5\% (matched) & 75,000 & 75,000 & 45,000 & 90,000\\
 \bottomrule
-\end{tabularx}
-\end{center}
-{\small\color{slate}\textbf{Table 1.} The percentages give the gross allowance before fees and rounding. Equal shares at $T$ do not imply equal total deposits. The fixed quarter illustrates the ceiling in Figure~1.\par}
+\end{tabularx}\par\endgroup
+\note{\textbf{Table~1.} Amounts in satoshis. Each allowance includes the fee. The last row uses both claims to match the hyperbola's total deposits in hindsight.}
 
-The hyperbola has no expiry date. A late claim can still become uneconomic if the allowance falls below one satoshi or no longer covers the transaction fee.
+Relative to the delayed cutoff, the early claimant gives up 30,000~satoshis and the later claimant gains 30,000. The reserve collects the same total, with 30,000 arriving sooner. \textbf{Earlier confirmation still pays more} under the hyperbola (90,000 versus 60,000 before fees).
 
-\subhead{Who gains from early confirmation?}
-Consider two separate claims of 120{,}000 satoshis each. One confirms at activation, the other two periods later. Each pays a fee of 1{,}000 satoshis. We compare a quarter share set in advance with a two-thirds share chosen in hindsight to match the hyperbola's total deposits.
+A fixed 62.5\% share funds the reserve even sooner and treats both claims equally. It cuts the allowance by 37.5 percentage points when grace ends. The hyperbola avoids that sudden drop.
+\newpage
+\topic{02\quad THE RESERVE}{The price of a gradual transition}
+How much less could the reserve collect while claimants receive more? Compare our rule with the fixed quarter in PWLR~\sourcecite{2}. Hold redemption amounts and dates fixed and use the full allowance under each rule.
 
-\begin{center}
-\small\sffamily
-\renewcommand{\arraystretch}{1.32}
+\subhead{A budget for the first three periods}
+The orange area in Figure~2 shows the extra allowance before $3T$. Later redemptions can narrow the gap. If redemptions run at the cap of $C$ per block until $3T$, the cumulative shortfall reaches its maximum in the continuous model.
+\[
+ C\int_0^{3T}\left(\frac{T}{T+t}-\frac14\right)dt
+ = CT\left(\ln 4-\frac34\right)\approx 0.6363\,CT .
+\]
+Start with a shortfall limit. At 1~BTC per block, a 5,000~BTC limit permits a period of up to 7,857~blocks. The allowance then reaches 25\% after about 164~days.
+
+\begingroup\small\sffamily
+\renewcommand{\arraystretch}{1.21}
 \begin{tabularx}{\linewidth}{Xrrr}
 \toprule
-\textbf{Claimant share} & \textbf{Net at activation} & \textbf{Net at $2T$} & \textbf{Total to reserve}\\
-\midrule
-Fixed 25\% & 29,000 & 29,000 & 180,000\\
-\rowcolor{sea!7}\textbf{Hyperbolic} & \textbf{119,000} & \textbf{39,000} & \textbf{80,000}\\
-Fixed two thirds & 79,000 & 79,000 & 80,000\\
+Shortfall limit & Largest $T$ & Blocks to 25\% & Days to 25\%\\\midrule
+1,000~BTC & 1,571 & 4,713 & 33\\
+\rowcolor{mist}5,000~BTC & 7,857 & 23,571 & 164\\
+10,000~BTC & 15,715 & 47,145 & 327\\
+33,444~BTC & 52,559 & 157,677 & 1,095\\
 \bottomrule
-\end{tabularx}
-\end{center}
-{\small\color{slate}\textbf{Table 2.} All amounts are in satoshis. Each row accounts for 240,000 across two net payments, two fees and the reserve. The 25\% row assumes the full PWLR ceiling and holds all other conditions fixed.\par}
+\end{tabularx}\par\endgroup
+\note{\textbf{Table~2.} The limit is one redemption of up to 1~BTC per block. Satoshi rounding can make an amount just below the cap produce a larger gap. The table maximizes over all permitted amounts. Times assume 144~blocks per day. See Technical Notes, \S\,3.}
 
-Suppose an heir finds a backup and the family's claim confirms at $2T$. The family receives 10{,}000 satoshis more than under the quarter share, yet 40{,}000 less than under the matched split. The claimant at $H$ gains exactly those 40{,}000 satoshis relative to the matched split.
+\subhead{A deposit can pay many miners}
+The confirming miner collects the transaction fee. As in PWLR, each block also pays its miner the opening reserve balance divided by 2,016, rounded down to whole satoshis. New deposits count from the next block.
 
-Do prior owners benefit as a group? That depends on when their claims confirm relative to other claims, weighted by value. The split alone gives no evidence that owners will be early.
+\includegraphics[width=\linewidth]{figures/reserve.pdf}
+\note{\textbf{Figure~3.} For the first claim in Table~1 with $T=990$ and $t=330$, the hyperbola allows 75\% including the fee. The reserve starts empty. The next miner receives $\lfloor30{,}000/2{,}016\rfloor=14$~satoshis.}
 
-\lead{\textbf{Confirmation determines the split.} Two owners ready at the same time can receive different amounts. Waiting one block from $H$ reduces the allowance by $V/(T+1)$ before rounding. If an owner pays that much extra in fees to confirm at $H$, the miner captures the entire advantage.}
+\textbf{Two gaps peak at different times.} With $T=52{,}560$~blocks and 1~BTC redeemed per block, the deposit shortfall peaks near 33,444~BTC after 157,680~blocks. Lower reserve payouts offset much of the extra claimant allowance. The cumulative increase for claimants and miners combined equals the difference in reserve balances. It peaks much earlier, at about 1,293~BTC after 6,418~blocks.
 \newpage
-\headline{When is earlier settlement worth the cost?}
-\subhead{How the reserve pays miners}
-Under the hyperbola in Table~2, the later claim pays the confirming miner 1{,}000 satoshis and deposits 80{,}000 for future blocks. One possible rule pays a fraction $\eta$ of the opening balance $B_i$ to the miner of block $i$, then credits new deposits $D_i$.
+\topic{03\quad POLICY CHOICES}{Should the decline stop?}
+Under the basic rule, the reserve eventually takes almost all of a late redemption. To protect late claimants, one option is to stop adding reserve shares after three periods. The claimant then keeps one share against at most three for the reserve.
 \[
- m_i=\eta B_i,\qquad B_{i+1}=B_i-m_i+D_i,\qquad B_0=0,\quad 0\leq\eta\leq1.
+ r_{\mathrm{floor}}(t)=\max\left\{\frac14,\frac{T}{T+t}\right\}.
 \]
-At an illustrative 1\% rate, the deposit pays 800 satoshis in the next block. Cumulative payouts plus the balance equal cumulative deposits. PWLR [3] illustrates how a separate reserve transaction could pay miners through fees. A pool can earn future payouts even if another pool confirms the claim.
+At the same $T$, both schedules have the same peak deposit shortfall against a fixed quarter. Later claims can close that gap under the basic rule. A 25\% floor leaves the gap in place. Fees or a competing claim can still leave an owner with nothing.
 
-\subhead{A fixed split can fund miners sooner}
-Hold claim dates and amounts fixed. A constant share chosen to match total deposits collects at least as much by every date because early claimants receive a larger share on average under a declining rule.
+\textbf{Who pays for the floor?} Suppose redemptions arrive at a steady rate over $6T$. With a 25\% floor and a shorter period of about $0.701T$, the reserve collects the same total sooner. The average gross allowance rises from 18.65\% to 25\% in the second half and falls from 46.21\% to 39.86\% in the first. The match depends on timing (Technical Notes, \S\S\,6 and 7).
 
-We replayed 96 monthly totals of pay-to-public-key (P2PK) inputs from 2018 to 2025 at monthly midpoints. With $T=12$ months, the matching fixed claimant share was about 31.74\% in hindsight. Both rules collected about 33{,}142 BTC. Paying one twelfth of the opening balance each month gave miners 5{,}377 BTC by month 24 under the fixed rule and 1{,}772 BTC under the hyperbola [1, Supplement S3]. These historical flows can count value repeatedly and do not measure recoverable bitcoin.
+\subhead{The risk of paying more to early claimants}
+The earliest claimant might be someone other than the prior owner. That person would get the highest allowance. If deterring such claims takes priority, a lower initial allowance, a rising share~\sourcecite{4}, or a freeze may better serve that goal.
 
-\subhead{What if rewards change participation?}
-Could another rule settle claims sooner and still collect as much? Compare rules in the same environment at equal final volume. A faster rule leads in cumulative settlement at some point and never falls behind.
+A 50~BTC output takes at least 50~blocks to redeem at 1~BTC per block. A wallet can calculate the deposit for the latest acceptable confirmation block. If the claim confirms earlier, the signed deposit still applies (Technical Notes, \S\,1).
 
-A rival can speed up claims where the reserve gains shares most slowly. A steeper rise later cannot make up for that weak interval. The hyperbola adds reserve shares at the same rate, $1/T$, throughout.
+\subhead{What this proposal leaves open}
+The comparisons above hold redemptions fixed, as in~\sourcecite{5}. Higher allowances might attract more claims. Even at full capacity, the hyperbola cannot match the first three periods of deposits if the fixed quarter uses more than about 71.72\% of capacity. This continuous estimate assumes full use of both allowances (Technical Notes, \S\,5). No activation date is proposed.
 
-In the continuous model of [1], feedback measures how much one extra unit settled can raise the rate of future opportunities. With participation proportional to the claimant share, every faster rule deposits less for feedback up to $2/T$. At fixed endpoints and with immediate decline from full payment, only the hyperbola attains this highest threshold. It guarantees no minimum deposit.
-
-\subhead{Three questions before a consensus proposal}
-\textbf{Owners.} Which outputs should remain eligible after recovery procedures? With the same block limits, which rule pays prior owners more after fees, counting those who receive nothing?
-
-\textbf{Wallets.} With $T=990$ blocks, a claim for 120{,}000 satoshis at $H$ allows a payment of 119{,}000 and a fee of 1{,}000. One block later, only about 879 remain for fees. At $H+9$, the signed payment alone exceeds the allowance. Who bears the shortfall?
-
-\textbf{Miners.} How much of the early reward goes to fees when block space is scarce? Would a pool gain by delaying a claim, and what additional security would the reserve buy?
-
-\par\medskip\hrule\smallskip
-{\small\sffamily\color{slate}\textbf{Sources and scope}\par
-\setlength{\parskip}{2pt}
-\refitem{1}{H.-N. Tran, \href{https://github.com/tranhungnghiep/robust-reward-scheduling}{\emph{Robust Reward Scheduling under Endogenous Participation}}, research draft 24 (2026), Sections 4 and 7. All parameters are illustrative. This draft proposes no activation date.}
-\refitem{2}{J. Lopp et al., \href{https://bips.dev/361/}{BIP 361, Post Quantum Migration and Legacy Signature Sunset}, draft.}
-\refitem{3}{D. Ellsley, \href{https://github.com/dlite-hub/bips/blob/ab9fcf95b33c38c5008719c69905a7c72442f074/bip-pwlr.md}{Proof-of-Work Restricted Legacy Redemption}, draft v0.16.0, for a fixed ceiling and miner reserve. See also \href{https://delvingbitcoin.org/t/a-novel-post-quantum-approach-proof-of-decay-cryptographic-half-life-for-unmigrated-dormant-utxos/2970}{Proof-of-Decay} for a declining allowance.}
-}
+\boxnote{\sffamily\bfseries\color{sea}Three decisions for the community\par\vspace{3pt}
+\normalfont\color{ink}\raggedright
+\textbf{1.}\enspace Which dormant, vulnerable coins, if any, should qualify for this split?\par
+\textbf{2.}\enspace How much reserve funding should a gradual transition be allowed to defer or forgo?\par
+\textbf{3.}\enspace Should the claimant allowance approach zero or settle at a lasting minimum?}
+\par\vspace{4pt}\smallrule
+\begin{sources}
+\sourceentry{1}{J.~Lopp et al. \bipref. Post Quantum Migration and Legacy Signature Sunset. Draft, 2026.}
+\sourceentry{2}{D.~Ellsley. \pwlr. Proof-of-Work Restricted Legacy Redemption. Draft, 2026.}
+\sourceentry{3}{bitKingAE. \decay\ (Cryptographic Half-Life) for Unmigrated Dormant UTXOs. Delving Bitcoin, 2026.}
+\sourceentry{4}{J.~Bulkeley. \grade[A Time-Graded Settlement Share]. ES8 design note, 2026.}
+\sourceentry{5}{H.-N.~Tran. \paperref[Robust Reward Scheduling for Asset Recovery]. Preprint v39, 2026, \S\,8.2 and Supplement S5.2.}
+\end{sources}
 \end{document}

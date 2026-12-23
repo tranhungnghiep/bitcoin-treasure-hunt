@@ -1,0 +1,52 @@
+% Shared typography and references for the discussion paper and technical notes.
+\usepackage[a4paper,margin=22mm,top=22.8mm,bottom=22mm,headheight=15pt,headsep=16pt,footskip=31pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,amsmath,newtxmath,microtype}
+\usepackage[scale=.92]{tgheros}
+\usepackage{booktabs,tabularx,graphicx,xcolor,colortbl,fancyhdr,hyperref}
+% Preserve large newtx delimiters when copying formulas from the PDF.
+\ifdefined\pdfglyphtounicode
+  \pdfglyphtounicode{parenleftbigg}{0028}
+  \pdfglyphtounicode{parenrightbigg}{0029}
+  \pdfglyphtounicode{braceleftbigg}{007B}
+  \pdfglyphtounicode{bracerightbigg}{007D}
+\fi
+\definecolor{ink}{HTML}{142F45}
+\definecolor{sea}{HTML}{00685F}
+\definecolor{slate}{HTML}{465F6E}
+\definecolor{amber}{HTML}{9F460F}
+\definecolor{mist}{HTML}{E7F4F0}
+\definecolor{fog}{HTML}{F0F4F6}
+\hypersetup{colorlinks,urlcolor=sea,linkcolor=sea,pdfauthor={Hung-Nghiep Tran},pdfdisplaydoctitle=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{ink}Bitcoin Treasure Hunt}
+\fancyhead[R]{\sffamily\small\color{slate}\kind\quad / \quad v0.5}
+\fancyfoot[L]{\sffamily\small\color{slate}Hung-Nghiep Tran\quad / \quad 24 December 2026}
+\fancyfoot[R]{\sffamily\small\bfseries\color{sea}\thepage\enspace / \enspace\pages}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\footrulewidth}{.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.8em}
+\linespread{1.05}
+\raggedbottom
+\newcommand{\topic}[2]{\pdfbookmark[1]{#2}{part-\thepage}\noindent{\sffamily\bfseries\color{sea}\small #1}\par\vspace{1pt}{\sffamily\bfseries\fontsize{22}{25}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\subhead}[1]{\par\addvspace{10pt}{\sffamily\bfseries\large\color{sea}#1\par}\nopagebreak}
+\newcommand{\note}[1]{{\color{slate}\small\sffamily\raggedright #1\par}}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright #1}}\par\endgroup}
+\newcommand{\sourcecite}[1]{\hyperlink{source-#1}{[#1]}}
+\newcommand{\sourceentry}[2]{%
+  \par\noindent\hangindent=2em\hangafter=1%
+  \makebox[2em][l]{\hypertarget{source-#1}{\textbf{[#1]}}}#2\par}
+\newenvironment{sources}{%
+  \par\vspace{4pt}\begingroup\color{slate}\sffamily\fontsize{9.5}{11.5}\selectfont
+  \raggedright\setlength{\parskip}{2.25pt}\textbf{References}\par
+}{\par\endgroup}
+\newcommand{\bipref}{\href{https://bips.dev/361/}{BIP 361}}
+\newcommand{\pwlr}{\href{https://github.com/dlite-hub/bips/blob/ab9fcf95b33c38c5008719c69905a7c72442f074/bip-pwlr.md}{PWLR v0.16.0}}
+\newcommand{\decay}{\href{https://delvingbitcoin.org/t/a-novel-post-quantum-approach-proof-of-decay-cryptographic-half-life-for-unmigrated-dormant-utxos/2970}{Proof-of-Decay}}
+\newcommand{\grade}[1][Time-Graded Share]{\href{https://github.com/jonathanbulkeley/pq-settlement/blob/a5025b892548f5687d5f25eb23b33c306dbb7fbf/docs/TIME_GRADED_SHARE.md}{#1}}
+\newcommand{\paperref}[1][research preprint v39]{\href{https://github.com/tranhungnghiep/robust-reward-scheduling/blob/v39/Robust-Reward-Scheduling-v39.pdf}{#1}}
+\newcommand{\smallrule}{\par\vspace{4pt}{\color{slate!50}\hrule}\par}
+\newcommand{\byline}{{\small\sffamily\color{slate}\textbf{Hung-Nghiep Tran}\quad
+\href{mailto:thnsci@gmail.com}{thnsci@gmail.com}\hfill Discussion draft\par}}

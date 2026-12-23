@@ -1,89 +1,43 @@
 # Bitcoin Treasure Hunt
 
-**Time-Dependent Revenue Sharing for Legacy Bitcoin Claims**
+**A Time-Based Split Between Legacy Claimants and Future Miners**
 
-Hung-Nghiep Tran · Discussion draft 0.4 · 21 December 2026
+Hung-Nghiep Tran · [thnsci@gmail.com](mailto:thnsci@gmail.com) · Discussion draft v0.5 · 24 December 2026
 
-[Read the three-page white paper (PDF)](Bitcoin-Treasure-Hunt-White-Paper-v0.4.pdf) · [LaTeX source](whitepaper.tex)
+[White paper · 4 pages](Bitcoin-Treasure-Hunt-White-Paper-v0.5.pdf) · [Technical notes · 7 pages](Bitcoin-Treasure-Hunt-Technical-Notes-v0.5.pdf) · [Offline calculator](index.html) · [Results guide](results/README.md)
 
-Suppose a post-quantum migration leaves some outputs for which the community still permits a claim, even though a valid signature alone cannot settle a dispute over prior ownership. How much should go to the claimant, and how much should fund future miners?
+This proposal applies only to **dormant coins left vulnerable after a future Bitcoin migration** to post-quantum signatures. For these coins, the old spending rules might no longer distinguish a returning owner from another claimant. Age alone never makes a coin eligible.
 
-## One share for the claimant
+Migration and owner rescue under [draft BIP 361](https://bips.dev/361/) fall outside the split. Untouched coins contribute nothing.
 
-During grace, owners can migrate without a special deduction. A permanent freeze afterward could exclude a returning owner. Full redemption could give someone else the entire amount. For outputs that remain eligible after other recovery procedures, the proposal starts at full value and gradually increases the share set aside for future miners.
+## Time to migrate. One share for the claimant. One more share for the reserve each period.
 
-**One share for the claimant. One more share for the reserve each period.**
+During the grace period, owners can migrate without a reserve deposit. The first block after grace sets $t=0$ for all eligible redemptions. At block offset $t$, the claimant can use up to **$T/(T+t)$** of the redemption, including the fee. The split is even at $T$ blocks. The reserve pays miners over many future blocks.
 
-Every eligible claim follows the same clock. For a claim confirmed $t$ blocks after activation, the claimant allowance is $T/(T+t)$ of the redeemed value, including the ordinary fee. The balance enters the reserve. The parameter $T$ is the number of blocks until equal division.
+![During grace, an owner can migrate all 120,000 sat including the fee. At the first block after grace, an eligible claimant has the same gross allowance. After one, two and three periods the claimant allowance including fees is 60,000, 40,000 and 30,000 sat respectively. The balance enters the reserve.](figures/rule.png)
 
-| Time elapsed | Claimant allowance | Reserve deposit |
-|---|---:|---:|
-| Activation | 100% | 0% |
-| One period | 1/2 | 1/2 |
-| Two periods | 1/3 | 2/3 |
-| Three periods | 1/4 | 3/4 |
-| Four periods | 1/5 | 4/5 |
+## Who pays for a gradual transition?
 
-These are points on a curve that changes every block. An unredeemed balance keeps the original clock. An unspent output adds nothing to the reserve.
+[PWLR v0.16.0](https://github.com/dlite-hub/bips/blob/ab9fcf95b33c38c5008719c69905a7c72442f074/bip-pwlr.md) proposes a 25% ceiling for eligible pay-to-public-key outputs. Our rule allows the full redeemed amount less fees in the first block after grace, even for a competing claimant. It reaches 25% after three periods.
 
-![One share for the claimant, one additional reserve share per period.](figures/sharing.png)
+![Owner migration at 100% during grace, then a declining claimant allowance. The grace period is schematic and independent of T. The hyperbola crosses 25% at three periods and reaches 9.09% after ten.](figures/curve.png)
 
-## Why this curve?
+[Two redemptions](results/v05/claims.csv) show who benefits relative to a delayed cutoff.
 
-The ratio of the reserve deposit to the claimant allowance rises by one each period. That simple rule produces a hyperbola. Compared with exponential decay at the same half-share time, the allowance falls faster at first and retains more value much later. At ten periods the hyperbola still allows 9.09% and the exponential allows about 0.10%. Fees and rounding can still make a small claim uneconomic.
+![At one third of a period, 120,000 sat yields 89,000 for the claimant, 1,000 for the miner and 30,000 for the reserve. The next miner gets 14 sat.](figures/reserve.png)
 
-## Who gains from early confirmation?
+At a cap of 1 BTC per block, a maximum deposit shortfall of 5,000 BTC against the fixed quarter permits **7,857 blocks per period**. This [illustrative limit](results/v05/policy.csv) assumes identical redemptions and full use of both allowances. A 25% floor preserves this peak and prevents later catch-up.
 
-Two separate claims are worth 120,000 satoshis each. One confirms at activation and the other at two periods. Each pays 1,000 satoshis in fees. All amounts below are in satoshis.
+Which claims should qualify? How much funding should the reserve forgo? Should the decline stop at a floor?
 
-| Claimant share | Net at activation | Net at two periods | Total to reserve |
-|---|---:|---:|---:|
-| Fixed 25% | 29,000 | 29,000 | 180,000 |
-| **Hyperbolic** | **119,000** | **39,000** | **80,000** |
-| Fixed two thirds | 79,000 | 79,000 | 80,000 |
+## Try it offline
 
-The quarter share assumes the full PWLR ceiling and compares only the split. The two-thirds share was chosen in hindsight to match total deposits. An heir whose claim confirms after two periods receives **10,000 more** than under the quarter share and **40,000 less** than under the matched split.
+Open `index.html` locally. **Two claims** reproduces Table 1's hyperbolic row. Choose **5,000 BTC limit** for Table 2, then increase the period by one block to exceed the limit.
 
-If two people claim the same output, the formula cannot decide who should prevail. Even owners of separate outputs who are ready at the same time may face different waits. For a claim worth $V$, waiting one block from activation costs $V/(T+1)$ before rounding. An extra fee of that amount for earlier confirmation absorbs the entire advantage.
+Run `make all` with Python 3.10+ and the standard library. Optional targets are `make test-calculator` with Node.js, `make pdf` with TeX Live and latexmk, and `make figure` with TeX Live, latexmk and Poppler. Only `make fetch` accesses the network to audit the [historical weights](data/SOURCES.md).
 
-## When would a fixed share be better?
-
-If claim dates and values stay the same, a fixed split calibrated to the same total deposits collects at least as much by every date. In the example, it collects 40,000 at activation while the hyperbola collects zero. The case for a declining share depends on how rewards affect participation and how much the community values early settlement.
-
-A reserve spreads deposits over future blocks. For example, the later hyperbolic claim in the table deposits 80,000 satoshis. Starting with an empty reserve and releasing 1% of each block’s opening balance would pay the next miner 800 satoshis. A pool can receive subsequent payments even if another pool confirmed the claim.
-
-The [companion paper and supplement](https://github.com/tranhungnghiep/robust-reward-scheduling/blob/main/Robust-Reward-Scheduling-v24.pdf) derive the sharing rule and its limits. The [research repository](https://github.com/tranhungnghiep/robust-reward-scheduling) contains the optimization algorithms, sensitivity analyses and independent numerical checks.
-
-## Reproduce the examples
-
-Run `make all` from this directory with Python 3.10 or later. The examples and tests use the standard library and bundled data. The calculations work offline.
-
-| Example | Inspect the results |
-|---|---|
-| Gross allowances for three rules | [Table 1](results/shares.csv) |
-| Two claims of 120,000 satoshis | [Table 2](results/claims.csv) |
-| Fee budget as confirmation is delayed | [Wallet example](results/wallet.csv) |
-| Timing of miner payments under matched deposits | [54 replay scenarios](results/replay.csv) |
-
-In the baseline replay, a constant share pays about 5,377 BTC by month 24 and the hyperbola pays 1,772 BTC. Both collect about 33,142 BTC in total. These are hypothetical payments based on historical weights. See [data and limitations](data/SOURCES.md).
-
-Run `make pdf` to build the three-page discussion paper with latexmk and TeX Live, using the included vector figure. To regenerate the figure, install the packages in requirements-figure.txt and Poppler, then run `make figure`. The optional `make fetch` downloads the complete four-column source table and HTML for inspection.
-
-## Questions for discussion
-
-1. Which claims, if any, should remain eligible after stronger recovery procedures?
-2. What should a wallet do if the allowance falls below the signed payment before confirmation?
-3. With the same block limits, how much of the early reward goes to fees? Which rule leaves prior owners more after fees, counting those who receive nothing?
-4. Would a miner benefit from delaying a claim? How should future blocks release the reserve?
-
-This is an economic proposal for discussion. It has no activation date or recommended parameter values. It grants no authority to spend anyone else's funds.
-
-## Related proposals
-
-- [BIP 361](https://bips.dev/361/) discusses a migration and rescue process.
-- [Proof-of-Decay](https://delvingbitcoin.org/t/a-novel-post-quantum-approach-proof-of-decay-cryptographic-half-life-for-unmigrated-dormant-utxos/2970) proposes a declining entitlement with an option to redirect the difference to miners.
-- [PWLR v0.16.0](https://github.com/dlite-hub/bips/blob/ab9fcf95b33c38c5008719c69905a7c72442f074/bip-pwlr.md) caps the claimant allowance at one quarter and describes a separate transaction for reserve payouts. The hyperbola reaches that allowance at three periods. Its timing rule leaves eligibility and throughput as separate decisions.
+[Research preprint v39](https://github.com/tranhungnghiep/robust-reward-scheduling/blob/v39/Robust-Reward-Scheduling-v39.pdf) studies the general scheduling problem. No activation date or spending authority is implied.
 
 ## Rights
 
-The [MIT license](LICENSE) covers software and build scripts. The white paper, its LaTeX source, its illustrations, the explanatory text and original numerical results are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Hung-Nghiep Tran (2026), name the work and version, link the license and identify any changes. See [data attribution](data/SOURCES.md) for the third-party observations. The research article and supplement have separate terms.
+[MIT](LICENSE) covers software and build scripts. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) covers the white paper, technical notes, LaTeX, illustrations, explanatory text and original results. Credit Hung-Nghiep Tran (2026), identify the version and changes, and link the license. The historical data and research article have separate terms.

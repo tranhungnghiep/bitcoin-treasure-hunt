@@ -1,0 +1,213 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\kind}{Technical notes}
+\newcommand{\pages}{7}
+\input{layout}
+\hypersetup{pdftitle={Bitcoin Treasure Hunt: Technical Notes on Time-Based Sharing}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\outputs}[1]{\vfill\smallrule\note{\textbf{Reproduce}\enspace #1}}
+\newcommand{\tabstart}{\begingroup\small\sffamily\renewcommand{\arraystretch}{1.25}}
+\newcommand{\tabend}{\par\endgroup}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\begin{document}\color{ink}
+\pdfbookmark[1]{1. Accounting for a claim}{scope}
+{\sffamily\bfseries\fontsize{26}{30}\selectfont Bitcoin Treasure Hunt\par}
+{\sffamily\color{sea}\fontsize{17}{21}\selectfont Technical Notes on Time-Based Sharing\par}
+\byline
+\subhead{1\quad Accounting for a claim}
+The split concerns only dormant coins left under vulnerable legacy spending rules after migration. A dormant coin has remained unspent for a long time. A vulnerable coin is one for which satisfying the old spending conditions may no longer provide reliable evidence of prior control. Even together, these conditions establish neither abandonment nor eligibility.
+
+Migration and separate owner rescue fall outside the split. A future protocol would have to define the eligible outputs and resolve any priority between competing claims. We prescribe no inactivity threshold. Except in \S\,5, we take the sequence of eligible redemptions as given. All examples are hypothetical.
+
+Let $H$ be the first block height after grace. At height $h\ge H$, set $t=h-H$. The period $T$ counts whole blocks and must be positive. If a claim uses only part of an eligible output, $v_t$ is the input value less the remainder, in satoshis. A remainder retains the same $H$. Put $v_t=0$ in an empty block. We permit one redemption per block in the integer experiments. For the basic rule,
+\[
+ r_t=\frac{T}{T+t},\qquad g_t=\fl{\frac{v_tT}{T+t}},\qquad d_t=v_t-g_t .
+\]
+Here $g_t$ caps payment to the claimant plus the ordinary fee. The reserve must receive at least $d_t$. Unless indicated otherwise, examples use exactly $d_t$. With fee $b_t$ the net receipt is $g_t-b_t$ if $0\le b_t\le g_t$. A larger required fee makes that redemption infeasible at those terms. Excess deposits reduce the claimant allowance available to spend.
+
+\subhead{Signing for an uncertain confirmation height}
+For fixed redeemed value $v$ and nonincreasing $r$, the smallest deposit meeting the split test at every height from $t$ through $t+\ell$ is $v-\fl{v r_{t+\ell}}$. The last height is the tightest constraint. The deposit is paid in full even if the claim confirms earlier. A signed transaction with fixed outputs cannot simply reduce its fee when the split changes.
+
+\tabstart
+\begin{tabularx}{\linewidth}{Xrrr}
+\toprule
+Blocks after $H$ & Deposit & Net with 1,000~sat fee & Max. fee for 119,000~sat net\\\midrule
+0 & 0 & 119,000 & 1,000\\
+1 & 122 & 118,878 & 878\\
+6 & 723 & 118,277 & 277\\
+9 & 1,082 & 117,918 & Infeasible\\
+\bottomrule\end{tabularx}\tabend
+\note{Amounts in satoshis, $v=120{,}000$ and $T=990$~blocks. The final column assumes a newly constructed payment that preserves the original net amount. Passing this test alone does not guarantee inclusion.}
+
+\subhead{What continuity buys}
+A claimant whose redemption confirms at $H$ can use the entire redeemed slice. If a 50~BTC claim is served in 50 consecutive 1~BTC slices beginning at $H$, with $T=52{,}560$, the combined allowance is 49.97670765~BTC before fees. Even without competition, only the first slice receives the opening rate. The transition smooths the rate at the boundary. It cannot guarantee that rate for an entire wallet.
+
+\outputs{Run \file{make all} offline. Tables below are under \file{results/v05/} unless specified. See \file{wallet.csv}, \file{batches.csv} and \file{src/transition.py}. Source code uses unbounded integer arithmetic for the block ledger.}
+\newpage
+\topic{2\quad TIMING AND DISTRIBUTION}{Which claimants pay for an earlier reserve?}
+Use a common sequence of confirmation dates and face values. For this section work in divisible value with full gross allowances. Fees are included in the allowance. Let $V$ denote total redeemed value, and order its units by confirmation time. Let $r_j(u)$ be the nonincreasing fraction allowed on unit $u$ under rule $j$. Through the first $z$ units,
+\[
+ G_j(z)=\int_0^z r_j(u)\,du,\qquad D_j(z)=z-G_j(z).
+\]
+These functions interpolate linearly within each date. Suppose a group, perhaps prior owners, accounts for $w$ of the $V$ units that actually settled. No evidence identifies the group's position in the order.
+
+\subhead{An identity for the two extreme allocations}
+The smallest possible gross receipt is $L_j(w)=G_j(V)-G_j(V-w)$, attained by assigning the group the last $w$ units. The largest is $U_j(w)=G_j(w)$, attained by assigning the first $w$. Swapping a later unit into an earlier slot cannot reduce the group's allowance. These bounds need not be attainable when claims are indivisible.
+
+Compare two rules $F$ and $A$. Write $\Delta(z)=D_F(z)-D_A(z)$ and $\delta=\Delta(V)$. Substituting $G_j(z)=z-D_j(z)$ yields
+\[
+ L_F(w)-L_A(w)=\Delta(V-w)-\delta,\qquad
+ U_A(w)-U_F(w)=\Delta(w).
+\]
+\boxnote{\textbf{At equal total deposits}, $F$ collects at least as much at every date if and only if $F$ gives every group size a weakly higher worst-case gross receipt. The highest possible receipt falls by the corresponding early deposit advantage.}
+This is the Lorenz ordering of gross shares weighted by settled value. Time happens to order those shares. The identity is a use of classical rearrangement and majorization, as treated by \href{https://doi.org/10.1007/978-0-387-68276-1}{Marshall, Olkin and Arnold}. The bounds concern a group of specified size. They do not predict the receipts of a particular group.
+
+\subhead{Reading Table~1 of the white paper}
+Take two claims of 120,000~satoshis each at $t=330$ and $t=990$, with $T=990$. A cut from full payment to a quarter at $t=495$ yields deposits of zero and 90,000~satoshis. The basic rule deposits 30,000, then 60,000. For a group holding one claim, its worst allowance rises by 30,000 and its best falls by 30,000. A fixed 62.5\% deposits 45,000 each time and removes all variation. The fixed 25\% row puts 180,000 into the reserve, so it answers a different budget question.
+
+In general a fixed share $\bar r=G_j(V)/V$ maximizes every lower bound at the same total. The average of the last $w$ units cannot exceed the overall mean under a declining rule. A fixed share gives up the gradual transition. Neither rule establishes that prior owners will win any particular amount. Counting all original owners requires including unsuccessful claims and migrations during grace.
+\outputs{See \file{claims.csv} for gross and net allowances, \file{orders.csv} for block ordering, and \file{distribution.csv} for the weighted lower and upper bounds. Whole satoshis or varying fees can change the ranking of net receipts per unit.}
+\newpage
+\topic{3\quad BUDGET}{A sharp limit for the transition}
+Compare the basic split to a fixed quarter $q=1/4$ on identical redemptions, both at their gross ceilings. Let $E_n=D_q(n)-D_r(n)$ use cumulative deposits over $n$~blocks, from $t=0$ to $n-1$. A positive $E_n$ means the reserve has collected less under $r$. The shortfall is an opportunity cost relative to a specified split.
+
+\subhead{Continuous benchmark}
+Let $c$ be the initial number of reserve shares per claimant share before imposing a floor $f$. The basic rule sets $c=f=0$. For $r(t)=\max\{f,1/(a+t/T)\}$ with $a=1+c\in[1,4)$ and $0\le f\le q$, the difference $r(t)-q$ is positive up to $W=(4-a)T$ and nonpositive afterwards. Under any common flow rate bounded by $C$, the largest cumulative difference is bounded by
+\[
+ C\int_0^W\left(\frac{1}{a+t/T}-\frac14\right)dt
+ = CT\left(\ln\frac4a-1+\frac a4\right).
+\]
+Full service until $W$ attains the bound. For $a\ge4$ it is zero. A floor at $q$ preserves the peak and eliminates later catch-up. With no floor, full service for $zT$ gives $CT[\ln(1+z/a)-z/4]$. For $a=1$ the positive root is $z\approx9.34665$. If redemptions stop before the crossing at $3T$, catch-up can fail indefinitely.
+
+\subhead{An exact computation in satoshis}
+Let $C$ now be an integer cap in satoshis. In block $t$, set $r_t=r(t)$ and $e_t(v)=\fl{v r_t}-\fl{v/4}$. For $r_t>q$, the maximum over integers $0\le v\le C$ occurs at $C$ or at the largest $v\le C$ congruent to 3 modulo 4, when such a $v$ exists. Within each group of four starting at a multiple of four, the quarter term is constant. Advancing by four increases the first term by at least one. Hence it suffices to check the last complete group and the final partial group. For $r_t\le q$, zero is maximal. Thus
+\[
+ E_n\le E_*=\sum_{0\le t<W} e_t^*,\qquad e_t^*=\max_{0\le v\le C} e_t(v).
+\]
+This bound is sharp when each block can independently choose one amount up to $C$ and enough redeemable value exists. Filling every block with $C$ can miss the exact maximum. With $C=10^8$~satoshis, $T=52{,}560$ and $a=1$, full blocks give 33,444.00583347~BTC. The sharp bound is 33,444.00668145~BTC.
+
+\subhead{Choosing a period from a budget}
+Each $r_t$ is nondecreasing in $T$, so $E_*$ is nondecreasing too. The largest feasible integer period fits the budget while the next period exceeds it. For 5,000~BTC, the bounds at 7,857 and 7,858~blocks are 4,999.73981473 and 5,000.37610750~BTC. The white paper's Table~2 applies this test in every row. No amount is a recommendation.
+\outputs{See \file{policy.csv}, \file{budgets.csv}, \file{windows.csv} and \file{blocks.csv}. The last file uses $n$ for the count of processed blocks. Empty parity fields indicate no catch-up observed after a deficit, or no deficit in the first place.}
+\newpage
+\topic{4\quad RELEASES}{What reaches miners and when?}
+All block experiments use one redemption or none, an empty initial reserve, no outside deposits and an integer divisor $K\ge1$. As in \pwlr, the reserve first pays from its opening balance. We model a common release rule and hold the block subsidy and unrelated fees aside.
+\[
+ m_t=\fl{B_t/K},\qquad B_{t+1}=B_t-m_t+d_t,\qquad P(n)=\sum_{t<n}m_t .
+\]
+With gross $g_t$, ordinary fee $b_t$ and minimum deposit $d_t$, total accounting is exact.
+\[
+ \sum_{t<n}(g_t-b_t)+\sum_{t<n}(b_t+m_t)+B_n=\sum_{t<n} v_t .
+\]
+An opening balance below $K$~satoshis pays zero until more arrives. With no new deposits a small residual can persist. Credited amounts do not imply immediate spendability or sale.
+
+\subhead{Deposit timing carries over to cumulative payments}
+Since $B_n=D(n)-P(n)$, cumulative releases obey
+\[
+ P(n+1)=\fl{\frac{(K-1)P(n)+D(n)}{K}} .
+\]
+The update is nondecreasing in both arguments. Adding the same integer to both increases the result by exactly that integer. Induction bounds the difference in cumulative payouts at $n$ between the smallest and largest deposit differences through $n-1$, including zero. A lead at every deposit date therefore implies a lead in cumulative payouts, though individual block payments can cross.
+
+\subhead{Why the gap in combined credits can be smaller}
+On identical flows, the change in gross allowances plus reserve releases under $r$ relative to $q$ equals the difference in reserve balances, $Z_n=E_n-[P_q(n)-P_r(n)]=B_{q,n}-B_{r,n}$. Set $U_0=0$ and use $e_t^*$ from \S\,3. Then
+\[
+ Z_n\le U_n,\qquad U_{t+1}=U_t-\fl{U_t/K}+e_t^*,\qquad U_n\le K\max_t e_t^* .
+\]
+The first inequality follows from $\fl{x/K}-\fl{y/K}\ge\fl{(x-y)/K}$ and monotonicity of $u-\fl{u/K}$. The constant upper bound follows by induction. It equals 1,512~BTC at $K=2{,}016$, $C=1$~BTC and $a=1$. Iterating $U$ sharpens it.
+
+\tabstart
+\begin{tabularx}{\linewidth}{Xrrr}\toprule
+Release divisor $K$ & Peak $E$, full blocks & Peak $Z$, full blocks & Maximum $U$\\\midrule
+144 & 33,444.01 & 105.81586919 & 105.81586984\\
+\rowcolor{mist}2,016 & 33,444.01 & 1,292.64277441 & 1,292.64278574\\
+52,560 & 33,444.01 & 13,458.10262380 & 13,458.10289899\\
+\bottomrule\end{tabularx}\tabend
+\note{Amounts in BTC, $T=52{,}560$~blocks and $C=1$~BTC per block. With $K=2{,}016$, $Z$ peaks after 6,418~blocks. After $3T$~blocks it is 4.93~BTC, even as the deposit shortfall reaches its peak.}
+
+\outputs{See \file{blocks.csv} and \file{checkpoints.csv}. PWLR starts at 1~BTC and halves its cap per cumulative million BTC. All full-cap runs stay below that first change. The calculator uses a constant cap throughout.}
+
+\newpage
+\topic{5\quad CAPACITY}{Can more redemptions close the gap?}
+With a different volume path under each rule, the same-flow comparison in \S\,3 no longer suffices. In divisible units, let $R_j(n)$ be the cumulative value settled under rule $j$ and $v_t^j$ its value at date $t$. Separate the change in volume from the change in the split.
+\[
+ D_q(n)-D_r(n)=(1-q)\,[R_q(n)-R_r(n)]+\sum_{t<n}v_t^r(r_t-q).
+\]
+At $r=1/2$, matching the deposits of the fixed quarter at that date requires 1.5 times as much settlement. At $r=1$ the minimum deposit is zero regardless of volume. In the continuous analogue, if cumulative volume under $r$ stays at least as large as under $q$, the bound in \S\,3 still applies. For integer payments, the fixed-quarter deposit on each realized amount is $v-\fl{v/4}$. Its sum depends on how the value is split across blocks.
+
+\subhead{A necessary capacity condition}
+For a common cap $C$ per unit time and full use of both claimant allowances, let $u$ be the fraction of total capacity used by the fixed quarter over $[0,3T]$. Its deposits are $(3/4)u(3CT)$. Even if every block is full under the basic rule, its deposits cannot exceed $CT(3-\ln4)$. Matching the fixed rule therefore requires
+\[
+ u\le\frac{1-\ln(4)/3}{3/4}\approx 0.71720.
+\]
+This is a necessary condition on the comparison rule's utilization. It says nothing about the actual response to higher allowances. In the integer run at $T=52{,}560$, the maximum deposited over the first $3T$~blocks is 84,815.99416653~BTC. Each deposit $v-\fl{v r_t}$ is nondecreasing in $v$, so full blocks attain this maximum.
+
+\subhead{A response experiment}
+For illustration only, set the settlement rate to $C\min\{1,u(4r)^\gamma\}$ with $0<u\le1$, $\gamma\ge0$. There is no backlog. Under the quarter the rate is $uC$. Write $b=\max(1,4u^{1/\gamma})$ when $\gamma>0$ and $b=1$ otherwise. Integrating with $z=1+t/T$, the ratio of basic to fixed deposits through $3T$ is
+\[
+ \frac{b-1-\ln b+u4^\gamma\int_b^4(1-1/z)z^{-\gamma}\,dz}{2.25u}.
+\]
+After division by $u$ the rate factor is $\min\{1/u,(4r)^\gamma\}$. The ratio cannot increase with $u$, so a search for the largest feasible $u$ is well defined when parity is possible.
+
+\tabstart
+\begin{tabularx}{\linewidth}{Xrr}\toprule
+Assumed elasticity $\gamma$ & Deposit ratio at $u=0.5$ & Largest $u$ permitting parity\\\midrule
+0 & 71.72\% & None\\
+0.5 & 88.89\% & None\\
+1 & 106.06\% & 60.06\%\\
+2 & 121.52\% & 67.60\%\\
+\bottomrule\end{tabularx}\tabend
+\outputs{See \file{demand.csv} and \file{response.csv}. Independent midpoint integration checks the formula. The response parameters are assumptions. No owner behavior or market demand has been estimated.}
+\newpage
+\topic{6\quad A LASTING MINIMUM}{Paying for a floor}
+Keeping $T$ and raising every allowance below a quarter to 25\% reduces total deposits whenever such late value settles. One can instead shorten the transition. The question is when the new rule can match the original budget and what changes if it does.
+
+\subhead{A single crossing at a common budget}
+Let $0<q<s\le1$, $b>0$ and $F_b(t)=\max\{q,1/(1/s+bt)\}$. Consider a positive nonincreasing alternative $A(t)$ starting at $s$. Assume that, while $t>0$ and $A(t)>q$,
+\[
+ k_A(t)=\frac{1/A(t)-1/s}{t}
+\]
+is nondecreasing. It measures the average rate at which reserve shares per claimant share have increased since the start. A convex reciprocal up to the floor suffices. Examples include the basic hyperbola, an exponential decline and a linear decline over its positive range.
+
+\textbf{Claim.} Under the common-flow assumptions of \S\,2, if $F_b$ matches the total deposits of $A$, then $F_b$ deposits at least as much cumulatively at every date. It also weakly improves the worst gross allocation at every group size and cumulative releases under a common payout rule of the form in \S\,4.
+
+\textbf{Proof.} For $t>0$ with $A(t)>q$, the sign of $A(t)-F_b(t)$ equals the sign of $b-k_A(t)$. Once $A(t)\le q$, it cannot exceed $F_b(t)$. The deposit differences, weighted by common nonnegative values, can change only from positive to negative, ignoring zeros. With zero final sum, every prefix sum is nonnegative. Apply \S\,2 and the monotone update in \S\,4, omitting the rounding for divisible payouts. Even with an unmatched final difference $\delta$, every prefix is at least $\min(0,\delta)$.
+
+The condition matters. At four equally weighted dates $1,2,3,4$, take $A(t)=1/(1+\ln(1+t))$ and $q=1/4$. Its $k_A$ decreases. The matched $F_b$ deposits less at the first date. The tests include this counterexample.
+
+\subhead{Feasibility and a closed form}
+On a finite path with total value $V$ and value $x_0$ at activation, total allowances run continuously from $sV$ at $b=0$ down to $sx_0+q(V-x_0)$. Interior targets have a unique solution because some positive date is still above the floor. Saturated and integer cases can give ties or prevent an exact match.
+
+For a uniform continuous flow on $[0,NT]$, $N\ge3$, compare $H(t)=T/(T+t)$ with $F(t)=\max\{1/4,\tau/(\tau+t)\}$, $0<\tau\le T$. Integrating and equating allowances gives
+\[
+ \frac{\tau}{T}=\frac{\ln(1+N)-N/4}{\ln4-3/4}.
+\]
+At $N=6$ this gives $0.700792$. For a group owning half the settled value the worst fraction rises from 18.65\% to 25\%, while the best falls from 46.21\% to 39.86\%. At the positive root $\ln(1+N)=N/4$ ($N\approx9.34665$) or beyond, no positive transition can match the basic rule.
+\outputs{See \file{uniform.csv}, \file{two_dates.csv} and \file{tests/test_transition.py}. The two-date floor illustration uses $T=1{,}100$ and $\tau=900$, separate from white paper Table~1.}
+\newpage
+\topic{7\quad REPLAY AND LIMITS}{Choosing the scale before seeing the flow}
+Use 96 monthly totals of gross pay-to-public-key inputs, January 2018 through December 2025, as irregular weights. They total 48,550.20~BTC and can count value repeatedly. They do not identify eligible coins, lost wallets or the likely sequence of future claims. We use no block cap in this experiment.
+
+In a divisible monthly ledger with an initially empty reserve, set $T=12$~months, sample rates at month midpoints, pay $1/12$ of the opening balance and then add deposits. The basic rule's matching constant of 31.7366\% uses the whole history. A matched floor rule also uses that history to solve for $\tau$. A separate test chooses $\tau$ using only the 96 equally weighted midpoints, before using the observed weights.
+
+\tabstart
+\begin{tabularx}{\linewidth}{Xrrr}
+\toprule
+Policy & Deposits by month 96 & Paid by month 24 & Final share\\\midrule
+Fixed quarter & 36,412.65 & 5,908.12 & 25.00\%\\
+Matched constant & 33,142.02 & 5,377.45 & 31.74\%\\
+\rowcolor{mist}Basic hyperbola & 33,142.02 & 1,772.25 & 11.16\%\\
+Floor, original scale & 30,962.87 & 1,772.25 & 25.00\%\\
+Floor, fitted (3.216~months) & 33,142.02 & 3,096.92 & 25.00\%\\
+Floor, uniform (3.731~months) & 32,984.64 & 2,965.63 & 25.00\%\\
+\bottomrule\end{tabularx}\tabend
+\note{Deposits and payouts are cumulative, in BTC. The final column gives the gross claimant share. All floors are 25\%. Calculations use unrounded scales.}
+
+\subhead{Shifting the calendar}
+Rotate the 96 weights through all possible starting months, preserving cyclic order. In 68 rotations the basic rule allows more than a quarter on average, so a positive matched transition exists. In the remaining 28, even the floor alone is too high. At the uniform scale, all rotations pay more to miners by month 24, before the curves cross. At month 96, only 76 pay at least as much cumulatively, and only 46 deposit at least as much as the basic rule.
+
+Across rotations the final deposit difference ranges from $-2{,}387.79$ to $+2{,}068.74$~BTC. Its mean is zero by construction, because each weight visits each date once. These rotations are sensitivity checks on one sample. They cannot support a probability of success.
+
+\subhead{Limits of the comparison}
+The companion \paperref\ studies response models and approximation guarantees under separate assumptions. Those guarantees do not extend automatically to queues, floor periods or miner behavior. The fixed quarter is a reference point from \pwlr. \bipref\ addresses migration and rescue. \decay\ and the exploratory \grade\ note illustrate other choices about timing and the destination of withheld value.
+
+\outputs{See \file{monthly.csv}, \file{rotations.csv}, \file{data/SOURCES.md} and \file{results/replay.csv}. The original weights were reported by \href{https://delvingbitcoin.org/t/2009-a-5-year-exit-for-the-early-p2pk-coins-instead-of-a-freeze-and-p2pk-spend-stats-2018-2026/3199}{shridlock on Delving Bitcoin}. The bundled snapshot is checked offline. \file{make fetch} optionally retrieves the longer source table.}
+\end{document}
