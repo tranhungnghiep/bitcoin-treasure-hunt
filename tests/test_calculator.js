@@ -17,6 +17,18 @@ function rows(file) {
 }
 const sat=value=>Math.round(+value*1e8);
 const pair=rows("claims").filter(r=>r.rule==="basic")[0];
+// Migration is a separate state, even though the first block has equal amounts.
+for (const T of [1,990,99999]) for (const floor of [0,4,8]) {
+  const migration=B.claim(120000,null,T,floor,1000);
+  assert.strictEqual(migration.net,119000);
+  assert.strictEqual(migration.deposit,0);
+  assert.deepStrictEqual(migration,B.claim(120000,0,T,floor,1000));
+  assert.strictEqual(B.claim(1,null,T,floor,2).net,null);
+  assert.strictEqual(B.claim(120000,T,T,floor,1000).deposit,60000);
+  assert.strictEqual(B.claim(120000,3*T,T,floor,1000).deposit,90000);
+  assert.strictEqual(B.claim(120000,10*T,T,floor,1000).gross,
+    floor ? 120000/floor : 10909);
+}
 const a=B.claim(120000,330,990,0,1000);
 assert.strictEqual(a.net,+pair.first_net);
 assert.strictEqual(a.deposit,+pair.first_deposit);

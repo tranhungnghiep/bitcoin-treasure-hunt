@@ -34,7 +34,9 @@ Which claims should qualify? How much funding should the reserve forgo? Should t
 
 ## Try it offline
 
-Open `index.html` locally. **Two claims** reproduces Table 1's hyperbolic row. Choose **5,000 BTC limit** for Table 2, then increase the period by one block to exceed the limit.
+Open `index.html` locally. Choose **Play timeline** to follow the split from grace to $10T$, or drag the marker on the chart. Compare **Grace** with **First block**. Both allow the full amount including the fee, but the first is owner migration and the second is an eligible redemption. The duration of grace is independent of $T$. The reserve simulation starts at the first block after grace.
+
+**Two claims** reproduces Table 1's hyperbolic row. Choose **5,000 BTC limit** for Table 2, then increase the period by one block to exceed the limit.
 
 Run `make all` with Python 3.10+ and the standard library. Optional targets are `make test-calculator` with Node.js, `make pdf` with TeX Live and latexmk, and `make figure` with TeX Live, latexmk and Poppler. Only `make fetch` accesses the network to audit the [historical weights](data/SOURCES.md).
 

@@ -62,6 +62,62 @@ details p{font-size:14px;margin-top:9px}
 footer{padding-bottom:33px;color:var(--muted);font-size:14px}
 @media(max-width:820px){.controls{grid-template-columns:1fr 1fr}.controls .presets{grid-column:1/-1;justify-content:start;padding:0}.grid{grid-template-columns:1fr;gap:22px}.panel{padding:20px}.params{grid-template-columns:1fr 1fr}}
 @media(max-width:540px){nav,main,footer{padding-inline:15px}nav{gap:10px}main{padding-top:24px}.panel{padding:15px}.row{gap:6px}h2{font-size:25px}.params,.controls{gap:10px}body{font-size:15px}.stats{gap:7px}.stats strong{font-size:22px}.stats small,label{font-size:13px}.presets button{font-size:13px;padding:6px 8px}table{font-size:12px}td{word-break:break-all}.legend{gap:9px}th:first-child{width:28%}figure .row{align-items:start}select,input{padding-inline:7px}.legend span:before{width:11px}}
+#single{--owner:#215b93;--pale:#eaf2fa}
+#single.owner .stats div:first-child strong,#single.owner .ref{color:var(--owner)}
+#single.owner .ref{background:var(--pale)}
+#single.owner .net,#grace.active,.blue:before{background:var(--owner)}
+#single.owner .fee{background:#85b2dd}
+#grace{color:var(--owner);border-color:#91aec7}
+#grace.active,#grace:hover{background:var(--owner);border-color:var(--owner);color:white}
+#curve{touch-action:pan-y;cursor:crosshair;user-select:none}
+#curve text{font-family:inherit;font-variant-numeric:tabular-nums}
+#single .stats strong{overflow-wrap:anywhere}
+#single .bar{flex-wrap:nowrap}
+#single .bar i{transition:width .14s ease-out;flex:none}
+#single.playing .bar i,#single.dragging .bar i{transition:none}
+#single .help,#comparison{line-height:1.45}
+#single .params{gap:13px}
+#single .params .timeInput{grid-column:1/-1}
+#single .legend{padding:0;gap:7px 14px}
+#single .legend .fixed:before{border-color:var(--ink)}
+#jump{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#jump button{padding:7px 0;min-height:36px}
+#jump #grace{grid-column:span 2}
+#jump button[data-time="0"]{grid-column:span 2}
+#play{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);border-color:var(--ink);color:white;padding:9px}
+#play:hover{background:#254c66}
+#play:before{content:"";border-left:10px solid currentColor;border-block:6px solid transparent}
+.playing #play:before{border:0;border-inline:3px solid currentColor;width:4px;height:12px}
+#elapsed:disabled{background:var(--pale);color:var(--owner);opacity:1}
+#elapsed:disabled::placeholder{color:var(--owner);opacity:1}
+#phase{font-weight:650;color:var(--sea)}
+.owner #phase{color:var(--owner)}
+#single input[type=range]{margin-block:0;display:block}
+#single.owner input[type=range]{accent-color:var(--owner)}
+@media(max-width:820px){
+ #single .params{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+ #single .params label,#single .params .timeInput{grid-column:auto}
+ #single .params .wide{grid-column:1/-1}
+ #single .params #jump{display:flex}
+ #jump button{flex:1 0 32px;padding-inline:6px}
+ #jump #grace{flex-basis:60px}
+ #jump button[data-time="0"]{flex-basis:96px}
+ #single .grid{gap:16px}
+}
+@media(max-width:540px){
+ #single .params{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #single .params label:last-of-type{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+ #elapsed{width:46%;margin-top:0}
+ #single .params #jump{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+ #jump #grace{grid-column:span 2}
+ #jump button[data-time="0"]{grid-column:span 2}
+ #jump button{min-height:37px;padding:4px 0;font-size:12px}
+ #single .row{align-items:start;flex-direction:column}
+ #single .legend{display:grid;grid-template-columns:auto 1fr;font-size:12px;gap:4px 16px}
+ #single .stats strong{font-size:clamp(18px,5.4vw,24px)}
+ #single .stats small{display:block;line-height:1.4}
+}
+@media(prefers-reduced-motion:reduce){#single .bar i,button{transition:none}}
 </style>
 </head>
 <body>
@@ -81,32 +137,34 @@ footer{padding-bottom:33px;color:var(--muted);font-size:14px}
 </div>
 <div id="error" role="alert" hidden></div>
 <div id="outputs">
-<section class="panel">
-<div class="row"><span class="kicker">01 &nbsp; / &nbsp; One redemption</span><span class="ref" id="ratio"></span></div>
-<h2>Divide the redeemed amount</h2>
-<p>During grace, owners can migrate without a reserve deposit. This calculator starts at the first block after grace (t = 0). The claimant keeps one share and the reserve gains one share per period.</p>
+<section id="single" class="panel">
+<div class="row"><span class="kicker">01 &nbsp; / &nbsp; One transaction</span><span class="ref" id="ratio"></span></div>
+<h2>From migration to sharing</h2>
+<p>During grace, owners can migrate without a reserve deposit. The first block after grace still allows a full claim. The claimant keeps one share as the reserve gains one per period, up to any limit set by the floor.</p>
 <div class="grid">
 <div class="params">
-<label class="wide">Redeemed amount · sat<input id="amount" type="number" min="1" max="100000000" value="120000" required></label>
-<label class="wide">Ordinary fee · sat<input id="fee" type="number" min="0" max="100000000" required value="1000"></label>
-<label class="wide">Blocks elapsed at confirmation<input type="number" id="elapsed" min="0" max="9900" required value="330"></label>
-<div class="wide">
-<input type="range" min="0" max="9900" value="330" id="time" aria-label="Elapsed blocks, from zero to ten periods">
-<div class="presets" id="jump"><button data-time="0">Start</button><button data-time="1">T</button><button data-time="2">2T</button><button data-time="3">3T</button><button data-time="10">10T</button></div>
+<label>Amount · sat<input id="amount" type="number" min="1" max="100000000" required value="120000"></label>
+<label>Fee · sat<input id="fee" type="number" min="0" max="100000000" required value="1000"></label>
+<label class="timeInput">Block offset t<input type="number" id="elapsed" min="0" max="9900" required value="330" placeholder="In grace"></label>
+<div class="presets wide" id="jump" role="group" aria-label="Choose a phase or period">
+<button id="grace">Grace</button><button data-time="0">First block</button>
+<button data-time="1">T</button><button data-time="2">2T</button><button data-time="3">3T</button><button data-time="10">10T</button>
 </div>
-<div class="help wide">T sets the time to a 50/50 split. The grace period is separate. Use the slider to follow the curve up to 10T.</div>
+<button class="wide" id="play">Play timeline</button>
+<p class="wide help">Drag the chart or choose a time. Grace is illustrative and independent of T. The first block after grace is t = 0.</p>
 </div>
 <div>
-<div class="stats" aria-live="polite">
-<div><small>Net to claimant · sat</small><strong id="net"></strong></div>
+<div class="stats" id="totals" aria-live="polite" aria-atomic="true">
+<div><small id="recipient">Net to claimant · sat</small><strong id="net"></strong></div>
 <div><small>Reserve deposit · sat</small><strong id="dep"></strong></div>
 </div>
 <div class="bar" aria-hidden="true"><i class="net" id="barNet"></i><i class="fee" id="barFee"></i><i class="reserve" id="barDep"></i></div>
 <p class="help" id="split"></p>
-<figure>
-<div class="legend"><span class="orange">Gross share</span><span class="fixed">Fixed 25%</span></div>
-<svg class="plot" id="curve" role="img" aria-label="Gross claimant share after grace, compared with one quarter"></svg>
-<figcaption id="comparison"></figcaption>
+<figure class="fine">
+<div class="legend"><span class="blue">Grace</span><span class="orange">Claimant incl. fee</span><span class="teal">Reserve</span><span class="fixed">PWLR 25%</span></div>
+<svg class="plot" id="curve" role="img" aria-label="Owner migration followed by the claimant and reserve shares"></svg>
+<input type="range" min="0" max="9900" value="330" id="time" aria-label="Block offset after grace, from zero to ten periods">
+<figcaption><span id="phase"></span> <span id="comparison"></span></figcaption>
 </figure>
 </div>
 </div>
@@ -114,7 +172,7 @@ footer{padding-bottom:33px;color:var(--muted);font-size:14px}
 <section class="panel">
 <div class="row"><span class="kicker">02 &nbsp; / &nbsp; The reserve</span><span class="ref" id="unit"></span></div>
 <h2>Follow deposits and miner payments</h2>
-<p>This separate experiment uses the same period and floor. Both rules process identical amounts in identical blocks. Only reserve payments appear here. Ordinary fees go directly to confirming miners.</p>
+<p>This separate experiment starts at the first block after grace. It uses the same period and floor. Both rules process identical amounts in identical blocks. Only reserve payments appear here. Ordinary fees go directly to confirming miners.</p>
 <div class="grid">
 <div>
 <div class="params">
@@ -140,7 +198,7 @@ footer{padding-bottom:33px;color:var(--muted);font-size:14px}
 <hr>
 <p id="budget"></p>
 <details><summary>How to read the calculations</summary>
-<p>Migration and owner rescue fall outside this rule. We assume eligible redemptions and full use of the gross allowance. Given amount v and time t, the gross ceiling is floor(v × max{minimum, T / (T + t)}). The fee comes out of this ceiling. The fixed reference uses floor(v / 4). The first chart shows fractions before rounding. The 5,000 BTC example loads the maximum whole period for that budget under a 1 BTC cap. Increase T by one block and compare the strict limit.</p>
+<p>The blue band represents owner migration during grace. Only the ordinary fee is deducted. The band width and playback speed are illustrative. The comparison with PWLR begins at t = 0. A separate owner rescue remains outside this rule. We assume eligible redemptions and full use of the gross allowance. Given amount v and time t, the gross ceiling is floor(v × max{minimum, T / (T + t)}). The fee comes out of this ceiling. The fixed reference uses floor(v / 4). The first chart shows fractions before rounding. The 5,000 BTC example loads the maximum whole period for that budget under a 1 BTC cap. Increase T by one block and compare the strict limit.</p>
 <p>Both reserves start empty. In each block a miner receives floor(opening balance / K). Only then does the new deposit enter the reserve. A balance below K satoshis pays nothing until more arrives. The number of blocks counted includes t = 0. A block count of 3T ends just before the quarter crossing.</p>
 <p>The strict transition limit compares cumulative deposits over any common path with at most one redemption per block. Before 3T the worst amount in each block is either the cap or one satoshi below it for the caps here. After 3T the difference can no longer increase. See Technical Notes §§3 and 4.</p>
 <p>Inputs are limited to keep integer arithmetic exact and total redemptions below one million BTC. This experiment holds the cap constant. It models no eligibility decisions, queue, wallet behavior or market response.</p>
@@ -158,7 +216,9 @@ var BTH = (function () {
     var g = Math.floor(v*T/(T+t));
     return den ? Math.max(g, Math.floor(v/den)) : g;
   }
+  // A null offset denotes owner migration. It is outside the redemption clock.
   function claim(v,t,T,den,fee) {
+    if(t===null) return {gross:v, net:fee>v ? null : v-fee, deposit:0};
     var g=allowance(v,t,T,den);
     return {gross:g, net:fee>g ? null : g-fee, deposit:v-g};
   }
@@ -205,7 +265,7 @@ const btc = v=>num(v/1e8,8);
 const rate = (t,T,f)=>Math.max(T/(T+t),f ? 1/f : 0);
 const pct = x=>num(x*100,3)+"%";
 const ink="#466175",orange="#b65319",teal="#00685f";
-function plot(id,series,maximum,extent,ticks,fmt,xFmt,dot){
+function plot(id,series,maximum,extent,ticks,fmt,xFmt){
   const root=el(id), w=Math.max(root.clientWidth,245), h=w<420?160:173;
   const left=Math.min(82,Math.max(...[0,.5,1].map(x=>fmt(x*maximum).length))*7+12), right=w-18, top=13, bottom=h-25;
   const X=x=>left+x/extent*(right-left), Y=y=>bottom-y/maximum*(bottom-top);
@@ -222,21 +282,63 @@ function plot(id,series,maximum,extent,ticks,fmt,xFmt,dot){
     const poly=data.p.map(([x,y])=>X(x).toFixed(2)+","+Y(y).toFixed(2)).join(" ");
     s+='<polyline fill="none" points="'+poly+'" stroke="'+data.color+'" stroke-width="'+(data.dash?2:3)+'" stroke-linejoin="round" '+(data.dash?'stroke-dasharray="5 4"':'')+'/>';
   }
-  if(dot) s+='<path d="M'+X(dot[0])+' '+bottom+'V'+Y(dot[1])+'" stroke="'+orange+'" stroke-dasharray="3 3"/><circle cx="'+X(dot[0])+'" cy="'+Y(dot[1])+'" r="5" fill="'+orange+'" stroke="white" stroke-width="1.5"/>';
   root.setAttribute("viewBox","0 0 "+w+" "+h);
   root.innerHTML=s;
 }
+let inGrace=false,chartBounds,playing=false,pausedAt=0,frame,dragId=null;
+function shareChart(T,f,t){
+  const root=el("curve"),w=Math.max(root.clientWidth,225),narrow=w<455;
+  const left=38,start=left+Math.max(48,(w-left-12)/6),right=w-13,top=14,bottom=narrow?166:185;
+  const x=u=>start+u*(right-start)/10,y=r=>bottom-r*(bottom-top);
+  const label=(a,b,txt,col=ink,anchor="middle",bold=false)=>
+    '<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" font-size="'+(bold?12:11)+'" font-weight="'+(bold?700:500)+'" fill="'+col+'">'+txt+'</text>';
+  const blue="#215b93",dark="#142f45",warm="#a94a0f";
+  const graceX=(left+start)/2,selX=inGrace?graceX:x(t/T),selY=inGrace?top:y(rate(t,T,f));
+  chartBounds={w,left,start,right};
+  const line=Array.from({length:301},(_,i)=>x(i/30).toFixed(2)+","+y(rate(i/30,1,f)).toFixed(2)).join(" ");
+  let s='<path fill="'+(inGrace?'#d7eafa':'#eaf2fa')+'" d="M'+left+' '+top+'H'+start+'V'+bottom+'H'+left+'Z"/>'+
+    '<path fill="#d8efe8" d="M'+start+' '+top+'H'+right+'V'+bottom+'H'+start+'Z"/>'+
+    '<polygon fill="#fce1cc" points="'+start+','+bottom+' '+line+' '+right+','+bottom+'"/>';
+  for(let i=0;i<=4;i++){
+    const row=y(i/4);
+    if(i!==1)s+='<path d="M'+start+' '+row+'H'+right+'" stroke="#b9d3d1"/>';
+    s+=label(left-5,row+4,25*i+"%",ink,"end");
+  }
+  s+='<path d="M'+left+' '+top+'H'+start+'" stroke="'+blue+'" stroke-width="3"/>'+
+    '<path d="M'+start+' '+top+'V'+bottom+'" stroke="'+ink+'" stroke-dasharray="2 3"/>'+
+    '<path d="M'+start+' '+y(.25)+'H'+right+'" stroke="'+dark+'" stroke-width="1.8" stroke-dasharray="5 4"/>'+
+    '<polyline fill="none" points="'+line+'" stroke="'+warm+'" stroke-width="2.6" stroke-linejoin="round"/>';
+  for(const u of (narrow?[0,1,3,5,7,10]:[0,1,2,3,4,5,6,7,8,9,10])){
+    s+=label(x(u),bottom+17,u===0?"0":u===1?"T":u+"T");
+  }
+  s+='<path d="M'+selX+' '+top+'V'+bottom+'" stroke="'+dark+'" stroke-opacity=".5" stroke-dasharray="3 4"/>';
+  s+=label(graceX,y(.56),"Grace",blue,"middle",true)+label(graceX,y(.56)+16,"period",blue);
+  s+=label(x(5.8),y(.80)+4,"Reserve",teal,"middle",true);
+  if(w>=288)s+=label(x(narrow?1.7:1.46),y(.12)+4,"Claimant",warm,"middle",true);
+  const dot=inGrace?blue:warm;
+  s+='<circle cx="'+selX+'" cy="'+selY+'" r="10" fill="'+dot+'" opacity=".18"/>'+
+    '<circle cx="'+selX+'" cy="'+selY+'" r="5.5" fill="'+dot+'" stroke="white" stroke-width="2"/>';
+  root.setAttribute("viewBox","0 0 "+w+" "+(bottom+23));
+  root.innerHTML=s;
+  const slider=el("time");
+  slider.style.marginLeft=(start-8)+"px";
+  slider.style.width=(right-start+16)+"px";
+  slider.setAttribute("aria-valuetext",inGrace?"Grace period selected. Move to explore later blocks.":t===0?"First block after grace":num(t)+" blocks after the first block");
+}
 function one(T,f) {
-  const v=val("amount"),t=val("elapsed"),fee=val("fee"),a=BTH.claim(v,t,T,f,fee),ok=a.net!==null;
-  const q=Math.floor(v/4),diff=a.gross-q;
-  put("ratio",pct(rate(t,T,f))+" gross");
+  const v=val("amount"),t=inGrace?null:val("elapsed"),fee=val("fee"),a=BTH.claim(v,t,T,f,fee),ok=a.net!==null;
+  const q=Math.floor(v/4),diff=a.gross-q,r=inGrace?1:rate(t,T,f);
+  el("single").classList.toggle("owner",inGrace);
+  put("ratio",inGrace?"Owner migration":pct(r)+" claimant · "+pct(1-r)+" reserve");
+  put("recipient",inGrace?"Net to owner · sat":"Net to claimant · sat");
   put("net",ok?num(a.net):"Infeasible"); put("dep",num(a.deposit));
   el("split").classList.toggle("bad",!ok);
-  put("split",ok?num(a.gross)+" sat gross includes a "+num(fee)+" sat fee.":"The fee exceeds the "+num(a.gross)+" sat ceiling. The deposit shown is the minimum required. No transfer takes place.");
+  put("split",ok?"Gross amount "+num(a.gross)+" sat, including "+num(fee)+" sat in fees.":"The fee exceeds the "+num(a.gross)+" sat available. No transfer takes place.");
   for (const [id,m] of [["barNet",a.net],["barFee",fee],["barDep",a.deposit]]) el(id).style.width=(ok?100*m/v:0)+"%";
-  put("comparison","At block offset "+num(t)+", the gross allowance is "+(diff===0?"the same as":num(Math.abs(diff))+" sat "+(diff>0?"higher":"lower")+" than")+" the fixed quarter ("+num(q)+" sat).");
-  const p=Array.from({length:301},(_,i)=>[i/30,rate(i/30,1,f)]);
-  plot("curve",[{p:[[0,.25],[10,.25]],color:ink,dash:true},{p,color:orange}],1,10,4,pct,["0","2T","4T","6T","8T","10T"],[t/T,rate(t,T,f)]);
+  put("phase",inGrace?"During grace.":t===0?"First block after grace.":"t = "+num(t)+(t===1?" block.":" blocks."));
+  put("comparison",inGrace?"Owner migration is outside the split. Only the ordinary fee applies.":t===0?
+    "The full amount still covers payment and fee. This redemption deposits nothing.":"The gross allowance is "+(diff===0?"the same as":num(Math.abs(diff))+" sat "+(diff>0?"higher":"lower")+" than")+" the fixed quarter ("+num(q)+" sat).");
+  shareChart(T,f,t);
 }
 let run,cache,limitKey,limitValue;
 function many(T,f) {
@@ -264,8 +366,9 @@ const names=["period","amount","fee","elapsed","divisor","count"];
 function draw(){
   const T=val("period"),f=val("minimum");
   if(el("period").validity.valid) el("time").max=el("elapsed").max=10*T;
-  const invalid=names.map(el).find(x=>!x.validity.valid);
+  const invalid=names.map(el).find(x=>!x.disabled && !x.validity.valid);
   el("error").hidden=!invalid;
+  el("play").disabled=!!invalid;
   for(const section of document.querySelectorAll(".panel")) {
     section.querySelector("figure").hidden=!!invalid;
     for(const node of section.querySelectorAll(".stats,.bar,.note,.ref,#split,#budget,#pathInfo")) node.hidden=!!invalid;
@@ -274,22 +377,104 @@ function draw(){
     put("error",invalid.parentNode.firstChild.textContent+" requires a whole number between "+num(+invalid.min)+" and "+num(+invalid.max)+".");
     return;
   }
-  el("time").value=val("elapsed");
-  for(const b of document.querySelectorAll("[data-time]")) b.classList.toggle("active",val("elapsed")===T*b.dataset.time);
+  el("time").value=inGrace?0:val("elapsed");
+  el("grace").classList.toggle("active",inGrace);
+  el("grace").setAttribute("aria-pressed",String(inGrace));
+  for(const b of document.querySelectorAll("[data-time]")) {
+    const active=!inGrace && val("elapsed")===T*b.dataset.time;
+    b.classList.toggle("active",active);
+    b.setAttribute("aria-pressed",String(active));
+  }
   for(const b of document.querySelectorAll("[data-end]")) b.classList.toggle("active",val("count")===T*b.dataset.end);
-  one(T,f);many(T,f);
+  one(T,f);if(!playing && dragId===null)many(T,f);
 }
+function selectTime(t){
+  inGrace=t===null;
+  el("elapsed").disabled=inGrace;
+  el("elapsed").value=inGrace?"":t;
+  draw();
+}
+function stopTimeline(pause=false){
+  if(playing)cancelAnimationFrame(frame);
+  playing=false;
+  if(!pause)pausedAt=0;
+  el("single").classList.toggle("playing",false);
+  el("totals").setAttribute("aria-live","polite");
+  put("play",pausedAt?"Resume timeline":"Play timeline");
+}
+// Playback times are illustrative. No grace length enters the block model.
+function timeline(ms,T,steps){
+  if(ms<1600)return null;
+  if(ms<3000)return 0;
+  if(ms<4800)return steps?0:Math.round(T*(ms-3000)/1800);
+  if(ms<5700)return T;
+  if(ms<7900)return steps?T:Math.round(T*(1+2*(ms-5700)/2200));
+  if(ms<8900)return 3*T;
+  if(ms<12800)return steps?3*T:Math.round(T*(3+7*(ms-8900)/3900));
+  return 10*T;
+}
+el("play").onclick=()=>{
+  if(playing){stopTimeline(true);return}
+  if(!el("error").hidden)return;
+  const start=performance.now()-pausedAt,T=val("period");
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let last=-100,previous;
+  playing=true;
+  el("single").classList.toggle("playing",true);
+  el("totals").setAttribute("aria-live","off");
+  put("play","Pause timeline");
+  function tick(now){
+    if(!playing)return;
+    pausedAt=Math.max(0,now-start);
+    if(pausedAt-last>=33 || pausedAt>=12800){
+      last=pausedAt;
+      const t=timeline(pausedAt,T,reduced);
+      if(t!==previous){selectTime(t);previous=t}
+    }
+    if(pausedAt>=12800){stopTimeline();return}
+    frame=requestAnimationFrame(tick);
+  }
+  tick(performance.now());
+};
+function scrub(e){
+  if(!chartBounds)return;
+  const box=el("curve").getBoundingClientRect(),b=chartBounds;
+  const x=(e.clientX-box.left)*b.w/box.width;
+  if(x<b.start-4){selectTime(null);return}
+  const pixels=(b.right-b.start)/10;
+  const pos=Math.max(0,Math.min(10,(x-b.start)/pixels));
+  // Make tick marks easy to select on touch screens. The slider remains exact.
+  const tick=Math.round(pos);
+  selectTime(Math.round(val("period")*(Math.abs(pos-tick)*pixels<=3?tick:pos)));
+}
+const chart=el("curve");
+chart.addEventListener("pointerdown",e=>{
+  if(e.button!==0 || !e.isPrimary || !el("error").hidden)return;
+  stopTimeline();dragId=e.pointerId;
+  chart.setPointerCapture(dragId);
+  el("single").classList.toggle("dragging",true);
+  scrub(e);
+});
+chart.addEventListener("pointermove",e=>{if(e.pointerId===dragId)scrub(e)});
+chart.addEventListener("lostpointercapture",e=>{
+  if(e.pointerId===dragId){dragId=null;el("single").classList.toggle("dragging",false)}
+});
+el("time").addEventListener("pointerdown",()=>{stopTimeline();if(inGrace)selectTime(0)});
+el("time").addEventListener("keydown",e=>{if(inGrace && e.key==="Home"){stopTimeline();selectTime(0)}});
+el("grace").onclick=()=>{stopTimeline();selectTime(null)};
 for(const id of [...names,"time","path","cap","minimum","metric"]) el(id).addEventListener("input",()=>{
-  if(id==="time")el("elapsed").value=el("time").value;
+  stopTimeline();
+  if(id==="time"){selectTime(val("time"));return}
   draw();
 });
 el("period").addEventListener("change",()=>{
   if(el("period").validity.valid && val("elapsed")>10*val("period")) el("elapsed").value=10*val("period");
   draw();
 });
-for (const b of document.querySelectorAll("[data-time]")) b.onclick=()=>{el("elapsed").value=b.dataset.time*val("period");draw()};
-for (const b of document.querySelectorAll("[data-end]")) b.onclick=()=>{el("count").value=b.dataset.end*val("period");draw()};
+for (const b of document.querySelectorAll("[data-time]")) b.onclick=()=>{stopTimeline();selectTime(b.dataset.time*val("period"))};
+for (const b of document.querySelectorAll("[data-end]")) b.onclick=()=>{stopTimeline();el("count").value=b.dataset.end*val("period");draw()};
 function preset(full,limit) {
+  stopTimeline();inGrace=false;el("elapsed").disabled=false;
   const data={period:full?52560:990,minimum:0,amount:120000,fee:1000,elapsed:full?157680:330,divisor:2016,cap:100000000,count:full?157680:991,path:full?"full":"pair",metric:"D"};
   if(limit){data.period=7857; data.elapsed=7857; data.count=23571;}
   for(const id in data)el(id).value=data[id];
@@ -298,7 +483,7 @@ function preset(full,limit) {
 el("pair").onclick=()=>preset(false);
 el("stress").onclick=()=>preset(true);
 el("policy").onclick=()=>preset(true,true);
-window.addEventListener("resize",draw);
+window.addEventListener("resize",()=>{stopTimeline();draw()});
 draw();
 </script>
 </body>
