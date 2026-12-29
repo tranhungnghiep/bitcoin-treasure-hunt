@@ -40,7 +40,7 @@ Open `index.html` locally. Choose **Play timeline** to follow the split from gra
 
 Run `make all` with Python 3.10+ and the standard library. Optional targets are `make test-calculator` with Node.js, `make pdf` with TeX Live and latexmk, and `make figure` with TeX Live, latexmk and Poppler. Only `make fetch` accesses the network to audit the [historical weights](data/SOURCES.md).
 
-[Research preprint v39](https://github.com/tranhungnghiep/robust-reward-scheduling/blob/v39/Robust-Reward-Scheduling-v39.pdf) studies the general scheduling problem. No activation date or spending authority is implied.
+[Research preprint v41](https://github.com/tranhungnghiep/robust-reward-scheduling/blob/76ed6de5e347fe868ee16b65e5e011dc5d5c5f64/Robust-Reward-Scheduling-v41.pdf) studies the general scheduling problem. No activation date or spending authority is implied.
 
 ## Rights
 
